@@ -33,3 +33,5 @@ shellcheck -S error "${scripts[@]}" "${tests[@]}" tests/verify.sh
 for test in "${tests[@]}"; do
   bash "$test"
 done
+# web-show 저장(PUT) 계약 — 로컬 서버를 띄워 본다(kil9conf task-635)
+python3 tests/test-web-show-save.py

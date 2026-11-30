@@ -9,6 +9,11 @@
 
 등록 추가는 같은 머신에서만: POST /__register  (body = 절대경로 한 줄)
 등록 목록도 같은 머신에서만: GET /__list → [{"slug", "path", "t"(등록 epoch 초)}] (Herdr 앱 F5 가 쓴다)
+
+md 는 화면에서 고쳐 저장할 수 있다: PUT /<slug>/<등록한 파일명>  (헤더 X-Web-Show: 1, X-Base-Mtime: 불러온 때의
+mtime_ns). 등록한 파일 자체만 쓴다 — 같은 디렉터리의 다른 파일·자산은 읽기만 된다. 불러온 뒤 파일이 바깥(nvim 등)
+에서 바뀌었으면 409 와 현재 mtime 을 돌려주고 쓰지 않는다. 사설망 한정 서버라 토큰은 없고, 커스텀 헤더를
+요구해 다른 사이트의 페이지가 사용자 브라우저를 빌려 쓰지 못하게 한다(CORS preflight 에 답하지 않는다).
 """
 import argparse
 import html
@@ -49,8 +54,19 @@ PAGE = """<!doctype html>
   @media (prefers-color-scheme: dark) {{ body {{ background: #0d1117; }} }}
   .markdown-body {{ box-sizing: border-box; max-width: 980px; margin: 0 auto; padding: 32px 16px 64px; }}
   #ws-status {{ position: fixed; top: 6px; right: 10px; font: 12px system-ui; opacity: .5; }}
+  #ws-bar {{ position: fixed; top: 4px; left: 10px; display: flex; gap: 6px; align-items: center; font: 12px system-ui; z-index: 2; }}
+  #ws-bar button {{ font: 12px system-ui; padding: 2px 10px; cursor: pointer; }}
+  #ws-note {{ color: #b35900; }}
+  #ws-edit {{ display: none; box-sizing: border-box; width: 100%; max-width: 980px; margin: 0 auto; padding: 36px 16px 16px; }}
+  #ws-edit textarea {{ box-sizing: border-box; width: 100%; height: calc(100vh - 60px); font: 14px/1.5 ui-monospace, Consolas, monospace;
+    padding: 12px; border: 1px solid #888; border-radius: 6px; background: transparent; color: inherit; }}
+  @media (prefers-color-scheme: dark) {{ #ws-edit {{ color: #e6edf3; }} #ws-note {{ color: #f0a050; }} }}
 </style></head>
-<body><div id="ws-status"></div><article id="doc" class="markdown-body">불러오는 중…</article>
+<body><div id="ws-status"></div>
+<div id="ws-bar"><button id="ws-toggle" type="button">편집</button><button id="ws-save" type="button" hidden>저장</button>
+<button id="ws-force" type="button" hidden>내 글로 덮어쓰기</button><span id="ws-note"></span></div>
+<div id="ws-edit"><textarea id="ws-text" spellcheck="false"></textarea></div>
+<article id="doc" class="markdown-body">불러오는 중…</article>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
@@ -58,10 +74,12 @@ PAGE = """<!doctype html>
 const SRC = {src};
 const dark = matchMedia('(prefers-color-scheme: dark)').matches;
 mermaid.initialize({{ startOnLoad: false, theme: dark ? 'dark' : 'default' }});
-let last = null, n = 0;
+let last = null, n = 0, editing = false, base = null, rawText = '';
+const $ = id => document.getElementById(id);
 async function render() {{
   const r = await fetch(SRC + '?raw=1', {{ cache: 'no-store' }});
   const text = await r.text();
+  rawText = text; base = r.headers.get('X-Mtime');
   const y = scrollY;
   const doc = document.getElementById('doc');
   doc.innerHTML = marked.parse(text, {{ gfm: true }});
@@ -81,11 +99,40 @@ async function render() {{
   const h = doc.querySelector('h1');
   if (h) document.title = h.textContent;
 }}
+function setEditing(on) {{
+  editing = on;
+  $('ws-edit').style.display = on ? 'block' : 'none';
+  $('doc').style.display = on ? 'none' : '';
+  $('ws-toggle').textContent = on ? '보기' : '편집';
+  $('ws-save').hidden = !on; $('ws-force').hidden = true; $('ws-note').textContent = '';
+  if (on) {{ $('ws-text').value = rawText; $('ws-text').dataset.base = base; $('ws-text').focus(); }}
+}}
+async function save(force) {{
+  const r = await fetch(SRC, {{ method: 'PUT', body: $('ws-text').value,
+    headers: {{ 'X-Web-Show': '1', 'X-Base-Mtime': force ? 'force' : $('ws-text').dataset.base,
+               'Content-Type': 'text/markdown; charset=utf-8' }} }});
+  if (r.status === 409) {{
+    // 바깥에서 바뀌었다 — 내 글은 textarea 에 그대로 두고 고르게 한다. 조용히 덮지 않는다.
+    $('ws-note').textContent = '파일이 바깥에서 바뀌었다(nvim 등). 덮어쓰면 그쪽 변경이 사라진다';
+    $('ws-force').hidden = false; return;
+  }}
+  if (!r.ok) {{ $('ws-note').textContent = '저장 실패: ' + r.status + ' ' + (await r.text()); return; }}
+  last = null; setEditing(false);
+}}
+$('ws-toggle').onclick = () => setEditing(!editing);
+$('ws-save').onclick = () => save(false);
+$('ws-force').onclick = () => save(true);
+addEventListener('keydown', e => {{
+  if (editing && (e.ctrlKey || e.metaKey) && e.key === 's') {{ e.preventDefault(); save(false); }}
+}});
 async function poll() {{
   try {{
     const r = await fetch(SRC + '?mtime=1', {{ cache: 'no-store' }});
     const m = await r.text();
-    if (m !== last) {{ last = m; await render();
+    if (m !== last && editing) {{
+      // 편집 중에는 다시 그리지 않는다(textarea 를 덮지 않는다). 바뀐 것만 알린다.
+      if (m !== $('ws-text').dataset.base && $('ws-force').hidden) $('ws-note').textContent = '파일이 바깥에서 바뀌었다 — 저장하면 확인한다';
+    }} else if (m !== last) {{ last = m; await render();
       document.getElementById('ws-status').textContent = n++ ? '갱신 ' + new Date().toLocaleTimeString() : ''; }}
   }} catch (e) {{ document.getElementById('ws-status').textContent = '서버 연결 끊김'; }}
   setTimeout(poll, 1000);
@@ -132,8 +179,39 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if getattr(self, "_mtime", None):
+            self.send_header("X-Mtime", self._mtime)  # 편집 화면이 저장 때 X-Base-Mtime 으로 돌려보낸다
+            self._mtime = None
         self.end_headers()
         self.wfile.write(body)
+
+    def do_PUT(self):
+        """등록한 md 파일 자체를 화면에서 고친 내용으로 바꾼다(모듈 docstring 참고)."""
+        if self.headers.get("X-Web-Show") != "1":
+            return self.send(403, "X-Web-Show 헤더가 없다\n")
+        parts = [unquote(p) for p in urlsplit(self.path).path.split("/") if p]
+        with LOCK:
+            e = REGISTRY.get(parts[0]) if parts else None
+        if not e or parts[1:] not in ([], [e["entry"]]):
+            return self.send(403, "등록한 파일만 저장할 수 있다\n")
+        target = os.path.join(e["root"], e["entry"])
+        if os.path.splitext(target)[1].lower() not in MD_EXT or not os.path.isfile(target):
+            return self.send(403, "등록한 md 파일만 저장할 수 있다\n")
+        body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        try:
+            body.decode("utf-8")
+        except UnicodeDecodeError:
+            return self.send(400, "UTF-8 이 아니다\n")
+        base = self.headers.get("X-Base-Mtime") or ""
+        with LOCK:
+            cur = str(os.stat(target).st_mtime_ns)
+            if base not in ("force", cur):
+                return self.send(409, cur)
+            # 교체(os.replace)하지 않고 그 파일에 그대로 쓴다 — 심링크·권한·inode 를 지켜 nvim 이 같은 파일로 본다.
+            with open(target, "wb") as f:
+                f.write(body)
+            new = str(os.stat(target).st_mtime_ns)
+        self.send(200, new)
 
     def do_POST(self):
         if self.path != "/__register" or self.client_address[0] not in ("127.0.0.1", "::1"):
@@ -184,6 +262,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, page, "text/html; charset=utf-8")
         with open(target, "rb") as f:
             data = f.read()
+        if is_md:
+            self._mtime = str(os.stat(target).st_mtime_ns)
         ctype = "text/markdown; charset=utf-8" if is_md else (mimetypes.guess_type(target)[0] or "application/octet-stream")
         if ctype.startswith("text/") and "charset" not in ctype:
             ctype += "; charset=utf-8"
