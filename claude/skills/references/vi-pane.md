@@ -80,6 +80,44 @@ done
 - **`--no-notify` 를 뺀 채 띄우지 않는다.** 빼면 vi 가 끝날 때 hc 가 내 Claude 입력창에 알림을 친다.
 - 띄운 터미널은 이 Claude 세션의 자식이라 세션이 끝나면 함께 닫힌다.
 
+### Windows 의 Herdr 앱
+
+Windows 에서는 앱 터미널이 `pwsh.exe` 로 뜨고 Git Bash 에 `jq`·`stty`·`$SHELL` 이 없어, 위 sh 한 줄을 그대로
+쓸 수 없다. 기다렸다가 nvim 을 띄우는 일은 [`vi-pane-open.ps1`](vi-pane-open.ps1) 이 맡고, `hc run` 에는
+그 스크립트를 argv 로 넘긴다(2026-11-30 실측, nvim 0.12.1).
+
+```bash
+J() { python -c "import sys,json; d=json.load(sys.stdin); print($1)"; }
+SPACE=$(hc get "$HC_TERMINAL_ID" | J "d['labels']['herdr.space']")
+TAB=$(hc get "$HC_TERMINAL_ID" | J "d['labels']['herdr.tab']")
+OPEN=$(cygpath -w ~/.claude/skills/references/vi-pane-open.ps1)
+NV='/c/Program Files/Neovim/bin/nvim.exe'
+B=$(printf '\x5c'); PIPE="$B$B.${B}pipe${B}vi-pane-$HC_TERMINAL_ID-$(date +%s)"   # \\.\pipe\…, 크기 점검용
+VI_PANE=$(MSYS_NO_PATHCONV=1 hc run --json --bg --rm --no-notify --label "herdr.space=$SPACE" --label "herdr.tab=$TAB" \
+  --cwd "$(cygpath -w "$PWD")" pwsh.exe -NoLogo -NoExit -File "$OPEN" -Pipe "$PIPE" 'D:\abs\doc.md' | J "d['address']")   # 편집용
+VI_PANE=$(MSYS_NO_PATHCONV=1 hc run --json --bg --rm --no-notify --label "herdr.space=$SPACE" --label "herdr.tab=$TAB" \
+  pwsh.exe -NoLogo -File "$OPEN" -Pipe "$PIPE" 'D:\abs\1.md' 'D:\abs\2.md' | J "d['address']")                     # 보기용
+```
+
+크기 점검은 위 루프와 같다. 단 `$SOCK`·`$ED` 대신 `$PIPE`·`$NV` 를 쓰고, `[ -S "$SOCK" ]` 검사는 빼며,
+nvim 호출마다 `MSYS_NO_PATHCONV=1 "$NV" --headless --server "$PIPE" …` 로 부르고, `jq` 는 `J "f\"{d['cols']} {d['rows']}\""` 로 바꾼다.
+그리고 `seq 20` 을 `seq 30`(15초)으로 늘린다. pwsh 기동과 크기 대기 때문에 nvim 이 파이프를 여는 것은 띄운 뒤 7-8초다.
+그 전의 `E247 … connection refused` 는 아직 안 뜬 것이니 `NV` 가 비어 있는 동안은 기다린다.
+
+- **편집용·보기용은 `-NoExit` 로 가른다.** `-NoExit` 면 nvim 이 끝나도 pwsh 가 남아 pane 이 셸로 남고(sh 판의
+  `exec "${SHELL}" -i`), 빼면 `:q` 로 pane 까지 닫힌다.
+- **파일은 `-Path` 없이 위치 인자로 넘긴다.** `-Path a b` 로 주면 pwsh 가 `b` 를 못 묶어 nvim 이 뜨기 전에
+  죽고, `--rm` 이라 pane 이 소리 없이 사라진다.
+- **파이프 이름은 `printf '\x5c'` 로 만든다.** 역슬래시를 문자열로 적으면 Bash 도구 호출(JSON)과 bash 따옴표를
+  거치며 `\\.\pipe` 가 `\.\pipe` 로 줄어 `nvim.exe: Failed to --listen: no such file or directory` 가 난다.
+- **원격 호출에는 `--headless` 를 붙인다.** Windows nvim 은 `--server … --remote-expr` 를 그냥 부르면 TUI
+  클라이언트로 떠서 결과 대신 터미널 제어 문자를 내놓는다. 옛 실측의 `E247 … connection refused` 는 파이프
+  이름이 줄어 서버가 아예 안 떴던 것이다(doc-32 §13 의 미해결이 이것으로 풀렸다).
+- `hc kill` 은 `--rm` 터미널을 닫은 뒤 `not_found … was removed` 를 돌려준다. 실패가 아니다.
+- 앱 화면이 그려지지 않는 동안(창을 내렸거나 다른 space 를 볼 때)은 pane 크기가 200x120 으로 남는다. 그래서
+  점검이 둘이 같다고 보고 아무것도 보내지 않는다. 사용자가 그 탭을 열면 크기 신호가 늦게 오는데, 그때 어긋나면
+  `:set columns= lines=` 를 사람이 친다.
+
 ## 공통
 
 - **경로는 절대경로.** pane 의 cwd 를 믿지 않는다. 열기 전에 파일이 있는지 본다 — 없는 경로는 vi 가
