@@ -46,6 +46,21 @@ bash "${K9HOME:-$HOME/kil9conf}/bootstrap/install-backlog-md.sh"
 있으니 pull 후 다시 읽고, `unknown=`(리모트 없음·fetch 실패)은 경고만 하고 로컬 상태로 진행한다 —
 네트워크 불확실성으로 착수를 막지 않는다.
 
+## 옆 세션 (herdr 안일 때)
+
+같은 repo 에 Claude 세션이 여럿 붙어 있으면 같은 태스크를 두 세션이 잡는다 — In Progress 는 "누가
+손댔다"만 말하고 **누가 지금 잡고 있는지는 backlog 에 없다**. herdr 안(TUI 의 `HERDR_ENV=1`, 앱의
+`HC_TERMINAL_SOCKET`)이면 어느 backlog 스킬이든 결과를 내거나 착수하기 전에 옆 세션을 본다:
+
+- 두 목록을 다 본다 — `ListAgents`(하네스가 아는 Claude 세션)와 `herdr agent list`(앱이면 `hc ls`).
+  같은 repo cwd 인 세션의 이름·탭 제목으로 맡은 범위를 짐작한다.
+- 겹칠 수 있으면 `SendMessage` 로 무엇을 잡고 있는지 묻는다. `working`·busy 인 세션에는 묻지 않는다
+  (그 턴을 방해한다) — 확인 못 함으로 보고한다.
+- 답을 기다리느라 멈추지 않는다. 답이 오기 전 결과에는 "겹칠 수 있음 · 답 대기" 를 적고, 답이 오면
+  그 세션이 잡은 태스크를 빼고 다시 낸다.
+
+herdr 밖이면 이 절은 건너뛴다.
+
 ## 조회 규칙
 
 - 조회 명령에는 **항상 `--plain`** 을 붙인다.
