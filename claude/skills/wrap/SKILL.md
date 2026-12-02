@@ -122,11 +122,11 @@ kil9/skills 의 스킬 작업은 kil9conf backlog 에 등록해 왔다).
 
 ```bash
 S=$(grep -o '[^" ]*claude-idle-close\.sh' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" | head -1)
-[ -x "$S" ] && "$S" arm 2
+[ -x "$S" ] && "$S" arm 30s
 ```
 
-사용자가 2분 동안 아무 입력도 없으면 이 세션의
+사용자가 30초 동안 아무 입력도 없으면 이 세션의
 pane(Herdr 앱 터미널·herdr TUI pane, 그 밖이면 claude 프로세스)을 닫고, 그 사이 무엇이든 입력하면
-UserPromptSubmit 훅이 취소한다. 보고에 "2분 입력 없으면 닫힘" 한 줄을 붙인다. "X 를 먼저"면 걸지 않는다.
+UserPromptSubmit 훅이 취소한다. 보고에 "30초 입력 없으면 닫힘" 한 줄을 붙인다. "X 를 먼저"면 걸지 않는다.
 kil9conf 위치는 머신마다 달라(`~/kil9conf`·`~/work/kil9conf` 등) 경로를 적어 두지 않는다 — 그 취소 훅에
 등록된 절대경로가 정본이다. 훅이 없으면(kil9conf 미배선) 취소도 안 되므로 걸지 않고 건너뛴다.
