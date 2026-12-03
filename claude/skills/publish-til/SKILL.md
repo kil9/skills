@@ -64,6 +64,7 @@ bash ~/.claude/skills/publish-til/til-preflight.sh [<slug>]
 - `mailto:`·이메일 주소·개인 식별정보.
 - 외부 리소스 의존(CDN `script`/`link`/`img src="http…"`) — 자체 완결 원칙 위반이므로 인라인 또는 `data:` URI 로 교체하거나 사용자 확인.
 - 저작권·초상권이 걸린 콘텐츠(방송 캡처·팬아트 등)는 공개 게시 전 사용자 확인을 받는다.
+  예외: 제품 소개 글에 출처를 밝혀 넣는 제조사 공식 제품 사진은 묻지 않는다 — 오히려 기본으로 넣는다(저장소 AGENTS.md §2-1).
 
 ---
 
