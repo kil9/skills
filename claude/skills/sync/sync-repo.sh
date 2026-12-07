@@ -51,6 +51,26 @@ branch=$(git symbolic-ref --short HEAD 2>/dev/null) || {
   exit 1
 }
 
+# upstream 이 이력을 다시 썼는가(강제 갱신, kil9conf task-646). HEAD 에만 있는 가장 오래된 커밋이
+# upstream 의 예전 값(reflog)에는 들어 있었는데 지금은 없으면 그렇다. 이때 rebase·merge 하면 옛
+# 커밋이 새 이력 위로 옮겨져 다시 push 되고, 지우려던 것이 되살아난다 — pull·push 를 멈추고 사람에게 넘긴다.
+# 내가 새로 만든 로컬 커밋은 upstream 에 있었던 적이 없으니 걸리지 않는다.
+upstream_rewritten() { # upstream_rewritten <upstream> [체크아웃 경로]
+  local up=$1 dir=${2:-.} only oldest prev
+  only=$(git -C "$dir" rev-list --reverse HEAD --not "$up" 2>/dev/null) || return 1
+  [ -n "$only" ] || return 1
+  oldest=${only%%$'\n'*}
+  for prev in $(git -C "$dir" log -g -n 50 --format=%H "$up" -- 2>/dev/null); do
+    git -C "$dir" merge-base --is-ancestor "$oldest" "$prev" 2>/dev/null && return 0
+  done
+  return 1
+}
+rewritten_hint() { # rewritten_hint <체크아웃 경로> <upstream>
+  echo "error: $1 — $2 가 이력을 다시 썼다(강제 갱신). pull·push 하지 않는다(rebase 하면 옛 커밋이 되살아난다)." >&2
+  echo "      내 로컬 커밋이 없는지 보고:  git -C $1 log --oneline $2..HEAD" >&2
+  echo "      새 이력에 맞춘다:            git -C $1 reset --hard $2" >&2
+}
+
 remotes=$(git remote)
 if [ -z "$remotes" ]; then
   echo "error: 등록된 리모트가 없다" >&2
@@ -62,6 +82,12 @@ if upstream=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null); then
   if remote_skipped "${upstream%%/*}"; then
     echo "skip: ${upstream%%/*} — 사내 리모트라 건너뛴다(사내 장비면 $skip_conf 로 해제). pull 생략" >&2
   else
+    # 통합 전에 upstream 을 받아 이력 재작성을 본다. 못 받으면 아래 pull 이 같은 이유로 실패를 알린다.
+    git fetch -q "${upstream%%/*}" 2>/dev/null || true
+    if upstream_rewritten "$upstream"; then
+      rewritten_hint "$(pwd)" "$upstream"
+      exit 1
+    fi
     git pull $pull_opt --autostash
   fi
 else
@@ -181,6 +207,11 @@ sync_checkout() {
   fi
   if ! git -C "$dir" fetch -q "$uremote"; then
     echo "skip: $dir — $uremote fetch 실패(인증·네트워크). 다음 /sync 가 다시 시도한다" >&2
+    return 0
+  fi
+  if upstream_rewritten "$upstream" "$dir"; then
+    rewritten_hint "$dir" "$upstream"
+    checkout_failed+=("$dir(rewritten)")
     return 0
   fi
 

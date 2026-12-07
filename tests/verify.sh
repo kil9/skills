@@ -24,6 +24,7 @@ tests=(
   tests/test-backlog-find.sh
   tests/test-task-252-metrics.sh
   tests/test-sync-checkout-skip.sh
+  tests/test-sync-rewritten-upstream.sh
   tests/test-cip-push-probe.sh
   tests/check-skill-refs.sh
   tests/check-private-identifiers.sh
