@@ -42,6 +42,8 @@ description: kil9 스킬 repo 의 스킬을 만들거나 고치기 전에 읽는
   떴다. 그때 목록 전체(101개, 내장·플러그인 포함)는 27,921자였다 — 플래그가 빠져도 1M 창 예산(40,000자)의 70% 안이다.
   내장·플러그인 몫(약 17k자)은 손댈 수 없으니 줄일 수 있는 것은 kil9 몫뿐이다. 잴 때는 `SLASH_COMMAND_TOOL_CHAR_BUDGET=1 claude -p --debug-file <f> ok` 로 띄워 debug
   로그의 `Skill listing over budget: N skills, M chars` 를 본다.
+- kil9conf 재적용 verify 가 `script/check-skill-frontmatter.py` 로 이 상한과 §22 플래그·모르는 frontmatter 키를
+  잰다(WARN). 그 숫자를 바꾸면 이 절도 함께 고친다.
 
 ## 정보 위계 (Information hierarchy)
 
