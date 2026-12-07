@@ -1,6 +1,5 @@
 ---
 description: 한국어 글의 어색함을 짚어 고친다. AI투·번역투·불필요한 한자어·어색한 화면 문구·맞춤법·용어와 어조 불일치를 본다. "어색해 / 한국어스럽지 않아 / 자연스럽게 / 윤문 / 다듬어 / 번역투 / AI 티" 라고 할 때, 그리고 한국어 화면 문구·문서·커밋 메시지를 쓴 뒤 스스로 점검할 때. 메일·이슈·PR·코멘트를 밖으로 내기 전에는 §7 이 글 길이와 독자로 점검 단계를 골라 준다. kil9 말투(이슈·PR·코멘트 레지스터)는 kil9-writing-style 이 정본이다.
-allowed_tools: [Read, Grep, Glob, Bash, Edit, Write, AskUserQuestion]
 ---
 
 # Korean Polish

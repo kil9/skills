@@ -1,7 +1,6 @@
 ---
 name: copy-to-clipboard
 description: 명령·텍스트·키를 사용자 로컬 클립보드에 넣는다(SSH·herdr·Herdr 앱 너머, OSC 52). 이미지는 브라우저로 띄워 복사하게 한다. "클립보드에 넣어줘 / 복사해줘 / 키 포함해서 클립보드로" 라고 하거나 `/copy-to-clipboard` 를 적었을 때.
-allowed_tools: [Bash]
 ---
 
 # /copy-to-clipboard

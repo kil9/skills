@@ -1,6 +1,5 @@
 ---
 description: backlog 를 훑어 남은 태스크를 마일스톤별로 나열하고 다음 하나를 추천한다. "다음 뭐 하지 / 남은 일 뭐 있지 / 어디까지 왔지 / 전체 진척" 을 물을 때. 착수는 /start-backlog 다.
-allowed_tools: [Bash, Read, Glob, Grep]
 ---
 
 backlog 만 읽고 진척과 남은 일을 한 화면에 보여 준 뒤 다음에 할 것 하나를 추천한다. **읽기 전용**이다 —

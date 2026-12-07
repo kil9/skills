@@ -1,6 +1,5 @@
 ---
 description: 개인 Gmail 받은편지함의 안읽은 메일을 읽어 주제 그룹별 브리핑을 만들고 확실한 것부터 읽음처리로 쳐낸다. "메일 브리핑 / 안읽은 메일 정리 / gmail 정리" 라고 할 때(사내 메일함은 별도 스킬). 읽음처리는 승인 후에만 한다.
-allowed_tools: [Bash, Read, Write, AskUserQuestion, Agent, ToolSearch, mcp__claude_ai_Gmail__list_labels, mcp__claude_ai_Gmail__search_threads, mcp__claude_ai_Gmail__get_thread, mcp__claude_ai_Gmail__get_message, mcp__claude_ai_Gmail__unlabel_thread, mcp__claude_ai_Gmail__label_message]
 ---
 
 목적은 메일함 전체 관리가 아니라 **받은편지함에서 불필요한 것을 빠르게 쳐내는 것**이다. 확실하게

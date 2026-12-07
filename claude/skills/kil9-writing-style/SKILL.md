@@ -1,6 +1,5 @@
 ---
 description: kil9 스타일로 이슈/PR/코멘트 초안을 쓰거나 기존 초안을 그 말투로 다듬는다. "kil9처럼 써줘 / 내 스타일로 이슈·코멘트 써줘" 라고 할 때, 그리고 이슈·PR 에 진행상황·조치 결과·배포 효과 코멘트를 달거나("지표 캡처해서 코멘트", "기존 코멘트 고쳐", "코멘트 달고 닫아") 할 때. 게시는 반드시 사용자 승인 후에 한다.
-allowed_tools: [Read, Grep, Glob, Bash, Write, Edit, AskUserQuestion]
 ---
 
 작성/변환 대상: `$ARGUMENTS`

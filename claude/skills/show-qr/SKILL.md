@@ -1,7 +1,6 @@
 ---
 name: show-qr
 description: URL·텍스트를 QR 로 띄울 때 이미지 파일 대신 유니코드 블록 문자로 만들어 응답에 그대로 보여 준다. "QR 띄워줘 / QR 코드로 보여줘 / 폰으로 찍게 QR" 이라고 하거나 `/show-qr` 를 적었을 때. 데스크탑 화면을 폰 카메라로 찍는 용도다.
-allowed_tools: [Bash]
 ---
 
 # /show-qr

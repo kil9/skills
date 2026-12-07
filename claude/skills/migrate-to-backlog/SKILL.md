@@ -1,6 +1,5 @@
 ---
 description: 레거시 PLAN.md 저장소를 backlog 백엔드로 전환한다. "backlog 로 옮겨줘 / PLAN.md 전환해줘" 라고 할 때. 신규 계획 수립은 /init-backlog 다. 구현은 시작하지 않는다.
-allowed_tools: [Bash, Read, Edit, Write, Glob, Grep, AskUserQuestion, Skill]
 ---
 
 전환할 대상: `$ARGUMENTS`

@@ -1,6 +1,5 @@
 ---
 description: 작업이나 아이디어를 backlog 에 등록한다 — 태스크 하나, 마일스톤과 태스크들, 보류 draft 중 맞는 형태를 골라서. "백로그에 넣어줘 / 태스크 추가 / 마일스톤 추가 / 계획으로 정리해줘 / 나중에 해보자, 적어만 둬 / 이 draft 태스크로 올려줘" 라고 할 때. 작업은 시작하지 않는다(착수는 /start-backlog).
-allowed_tools: [Bash, Read, Edit, Write, Glob, Grep, AskUserQuestion, Skill]
 ---
 
 등록할 것: `$ARGUMENTS`

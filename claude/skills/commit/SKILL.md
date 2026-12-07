@@ -1,6 +1,5 @@
 ---
 description: 저장소 변경사항을 규칙에 따라 커밋한다. 사용자가 커밋을 요청할 때, 그리고 다른 스킬이 커밋 규칙을 필요로 할 때 사용.
-allowed_tools: [Bash, Read, Edit, Write, Glob, Grep]
 ---
 
 $ARGUMENTS 가 있으면 커밋 메시지 힌트로 사용한다.

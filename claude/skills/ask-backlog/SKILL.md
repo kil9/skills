@@ -1,6 +1,5 @@
 ---
 description: backlog 를 훑어 사용자 결정·승인·행동이 필요한 것만 골라 AskUserQuestion 으로 한 번에 묻고, 받은 답을 근거와 함께 backlog 에 기록·커밋한다. "내 판단 필요한 거 있어 / 물어볼 거 있어 / 뭐가 막혔어" 라고 할 때. 다음 할 일 추천은 /next-backlog, 착수는 /start-backlog 다.
-allowed_tools: [Bash, Read, Glob, Grep, AskUserQuestion]
 ---
 
 막힌 것 중 **사용자가 답하거나 움직이면 풀리는 것만** 골라 묻고, 답을 backlog 에 근거째 남겨 커밋한다.

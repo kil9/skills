@@ -1,6 +1,5 @@
 ---
 description: 저장소의 backlog 태스크를 구현·검증·커밋한다 — 하나든, 지정한 것만이든, 남은 것 전부든. "태스크 시작 / 이거 구현해줘 / 백로그 진행해줘 / 백로그 다 해줘 / 남은 태스크 전부 / loop / all / para / parallel / 병렬로 돌려줘" 라고 할 때. 후보만 추리는 것은 /next-backlog 다.
-allowed_tools: [Bash, Read, Edit, Write, Glob, Grep, AskUserQuestion, Agent, SendMessage, TaskCreate, TaskList, TaskGet, TaskOutput, TaskStop, TaskUpdate, Skill]
 ---
 
 backlog 를 작업 목록이자 진행 기록으로 삼아 태스크를 끝낸다. **어떻게 할지는 판단에 맡긴다** — 몇 개를
