@@ -46,8 +46,8 @@ git clone -q "$bare" "$local_repo"
 git -C "$local_repo" remote rename origin github
 git -C "$local_repo" remote set-url github https://github.com/example/backlog-guard-fixture.git
 git -C "$local_repo" config url."file://$bare".insteadOf https://github.com/example/backlog-guard-fixture.git
-git -C "$local_repo" remote add ghe ssh://git@oss.navercorp.com/example/project.git
-git -C "$local_repo" config url."file://$ghe".insteadOf ssh://git@oss.navercorp.com/example/project.git
+git -C "$local_repo" remote add ghe ssh://git@ghe.example.com/example/project.git
+git -C "$local_repo" config url."file://$ghe".insteadOf ssh://git@ghe.example.com/example/project.git
 
 git clone -q "$bare" "$peer"
 git -C "$peer" config user.name fixture

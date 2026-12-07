@@ -1,0 +1,22 @@
+#!/bin/bash
+# 공개 repo 로 사내 식별자가 나가지 않게 막는다(kil9conf task-646). kil9conf 재적용이 이 체크아웃에
+# core.hooksPath=githooks 를 건다. 패턴 파일이 없는 머신에서는 검사가 SKIP 한다.
+# 우회(오탐일 때만): SKILLS_SKIP_PRIVATE_GUARD=1 git push
+set -euo pipefail
+if [ "${SKILLS_SKIP_PRIVATE_GUARD:-}" = 1 ]; then
+  cat >/dev/null # git 이 쓰는 ref 줄을 다 받아 준다(먼저 끝나면 쓰는 쪽이 SIGPIPE)
+  exit 0
+fi
+repo_root=$(git rev-parse --show-toplevel)
+zero=0000000000000000000000000000000000000000
+rc=0
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue # 브랜치 삭제
+  base=""
+  # 강제 갱신이면 리모트 sha 가 로컬에 없을 수 있다 — 그때는 어느 리모트에도 없는 커밋을 본다.
+  if [ "$remote_sha" != "$zero" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    base=$remote_sha
+  fi
+  bash "$repo_root/tests/check-private-identifiers.sh" "$local_sha" "$base" || rc=1
+done
+exit "$rc"

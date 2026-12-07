@@ -2,7 +2,7 @@
 # hc-popup.sh — 사용자 입력이 잠깐 필요한 명령(로그인·비밀번호·확인)을 Herdr 앱의 내 탭 옆 pane 으로
 # 띄우고, 명령이 끝나면 pane 을 닫는다. 종료 코드는 그 명령의 것이다.
 #
-#   ~/.claude/skills/references/hc-popup.sh 'kinit chungha.kim'
+#   ~/.claude/skills/references/hc-popup.sh 'kinit <계정>'
 #
 # Claude 는 Bash run_in_background 로 돌려 종료 통지를 받는다(foreground 면 명령이 끝날 때까지 막힌다).
 # 브라우저만 필요한 명령(mail-agent login 등 SSO relay)은 pane 도 필요 없다 — 백그라운드로 돌리고

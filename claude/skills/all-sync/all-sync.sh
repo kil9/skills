@@ -17,7 +17,7 @@ set -euo pipefail
 top=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "git 저장소 안에서 실행하세요" >&2; exit 2; }
 PY=$(command -v python3 || command -v python || true)
 
-# Git Bash 의 HOME 이 %USERPROFILE% 가 아닌 Windows 머신(k9pc4080s 는 D:\work)에서는 ssh 가 엉뚱한 ~/.ssh 를 읽어
+# Git Bash 의 HOME 이 %USERPROFILE% 가 아닌 Windows 머신(HOME 이 D:\work 인 머신 등)에서는 ssh 가 엉뚱한 ~/.ssh 를 읽어
 # 계정(User kil9)·HostName·known_hosts 를 못 찾는다. Herdr 앱·Windows OpenSSH 가 쓰는 %USERPROFILE%\.ssh 를 쓰게 한다.
 # msys ssh 는 $HOME 을 바꿔도 따르지 않아 -F·UserKnownHostsFile 로 직접 준다(2026-11-07 실측).
 SSH_OPTS=()

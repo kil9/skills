@@ -26,10 +26,12 @@ tests=(
   tests/test-sync-checkout-skip.sh
   tests/test-cip-push-probe.sh
   tests/check-skill-refs.sh
+  tests/check-private-identifiers.sh
+  tests/test-private-identifiers.sh
 )
 
-bash -n "${scripts[@]}" "${tests[@]}" tests/verify.sh
-shellcheck -S error "${scripts[@]}" "${tests[@]}" tests/verify.sh
+bash -n "${scripts[@]}" "${tests[@]}" tests/verify.sh githooks/pre-push
+shellcheck -S error "${scripts[@]}" "${tests[@]}" tests/verify.sh githooks/pre-push
 for test in "${tests[@]}"; do
   bash "$test"
 done

@@ -24,7 +24,7 @@ esac
 # 사내 장비는 머신 로컬 ~/.claude/sync-skip-remotes.conf 로 이 기본값을 **통째로 대체**한다 —
 # 한 줄에 패턴 하나('#' 주석 허용), 빈 파일이면 아무것도 건너뛰지 않는다. 추적하지 않는다.
 skip_conf="${SYNC_SKIP_REMOTES_CONF:-$HOME/.claude/sync-skip-remotes.conf}"
-skip_patterns=(naver.ghe.com oss.navercorp.com)
+skip_patterns=(naver.ghe.com oss.navercorp.com) # private-ok: 사내 리모트 skip 은 기능상 필요하다
 if [ -f "$skip_conf" ]; then
   skip_patterns=()
   while IFS= read -r line || [ -n "$line" ]; do

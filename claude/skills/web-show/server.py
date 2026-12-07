@@ -33,13 +33,32 @@ MD_EXT = {".md", ".markdown", ".mdx"}
 LOCK = threading.Lock()
 REGISTRY = {}  # slug -> {"root": dir, "entry": filename, "t": 등록 시각}
 
-# 이슈·PR 본문의 image-store 그림(oss raw URL)은 미리보기 페이지에서 안 보인다. 페이지가 다른
-# 사이트라 브라우저가 oss 로그인 쿠키를 싣지 않아 로그인 화면으로 넘어가기 때문이다. 그래서 페이지가
+# 이슈·PR 본문의 그림 저장소(GHE raw URL) 그림은 미리보기 페이지에서 안 보인다. 페이지가 다른
+# 사이트라 브라우저가 GHE 로그인 쿠키를 싣지 않아 로그인 화면으로 넘어가기 때문이다. 그래서 페이지가
 # 그 URL 을 /__image-store/<ref>/<path> 로 바꾸고 서버가 gh 토큰으로 받아 준다. 0.0.0.0 에 열린
-# 서버라 다른 저장소로 넓히면 그 토큰이 읽는 private 저장소를 누구나 받아 갈 수 있다 — image-store
-# 는 사내 전 직원이 읽는 저장소라서 이것만 연다.
-GHE = "oss.navercorp.com"
-IMAGE_STORE = "lens-dev/image-store"
+# 서버라 다른 저장소로 넓히면 그 토큰이 읽는 private 저장소를 누구나 받아 갈 수 있다 — 조직 전체가
+# 읽는 그림 저장소 하나만 연다.
+# 저장소는 공개 repo 에 적지 않고 설정으로 받는다: $WEB_SHOW_IMAGE_STORE 또는 ~/.claude/web-show-image-store.txt
+# 의 한 줄 `<GHE 호스트>/<owner>/<repo>`. 없으면 변환하지 않는다.
+IMAGE_STORE_CONF = os.path.join(os.path.expanduser("~"), ".claude", "web-show-image-store.txt")
+
+
+def load_image_store():
+    value = os.environ.get("WEB_SHOW_IMAGE_STORE", "").strip()
+    if not value:
+        try:
+            with open(IMAGE_STORE_CONF, encoding="utf-8") as f:
+                value = f.read().strip()
+        except OSError:
+            value = ""
+    parts = value.strip("/").split("/")
+    if len(parts) != 3 or not all(parts):
+        return None, None
+    return parts[0], f"{parts[1]}/{parts[2]}"
+
+
+GHE, IMAGE_STORE = load_image_store()
+IMAGE_PREFIX = f"https://{GHE}/{IMAGE_STORE}/raw/" if GHE else None
 IMAGE_CACHE = {}  # "<ref>/<path>" -> (bytes, ctype)
 
 PAGE = """<!doctype html>
@@ -72,6 +91,7 @@ PAGE = """<!doctype html>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>
 const SRC = {src};
+const IMAGE_PREFIX = {image_prefix};
 const dark = matchMedia('(prefers-color-scheme: dark)').matches;
 mermaid.initialize({{ startOnLoad: false, theme: dark ? 'dark' : 'default' }});
 let last = null, n = 0, editing = false, base = null, rawText = '';
@@ -84,8 +104,8 @@ async function render() {{
   const doc = document.getElementById('doc');
   doc.innerHTML = marked.parse(text, {{ gfm: true }});
   doc.querySelectorAll('img').forEach(el => {{
-    const P = 'https://oss.navercorp.com/lens-dev/image-store/raw/', src = el.getAttribute('src') || '';
-    if (src.startsWith(P)) el.src = '/__image-store/' + src.slice(P.length);
+    const src = el.getAttribute('src') || '';
+    if (IMAGE_PREFIX && src.startsWith(IMAGE_PREFIX)) el.src = '/__image-store/' + src.slice(IMAGE_PREFIX.length);
   }});
   doc.querySelectorAll('pre code').forEach(el => {{
     if (el.classList.contains('language-mermaid')) {{
@@ -258,7 +278,8 @@ class Handler(BaseHTTPRequestHandler):
         is_md = os.path.splitext(target)[1].lower() in MD_EXT
         if is_md and "raw" not in q:
             src = "/" + parts[0] + "/" + "/".join(parts[1:]) if len(parts) > 1 else f"/{parts[0]}/{e['entry']}"
-            page = PAGE.format(title=html.escape(os.path.basename(target)), src=json.dumps(src))
+            page = PAGE.format(title=html.escape(os.path.basename(target)), src=json.dumps(src),
+                               image_prefix=json.dumps(IMAGE_PREFIX))
             return self.send(200, page, "text/html; charset=utf-8")
         with open(target, "rb") as f:
             data = f.read()
@@ -270,6 +291,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send(200, data, ctype)
 
     def image_store(self, ref, path):
+        if not GHE:
+            return self.send(404, "그림 저장소를 설정하지 않았다(WEB_SHOW_IMAGE_STORE)\n")
         ctype = mimetypes.guess_type(path)[0] or ""
         if not ctype.startswith("image/") or ".." in path.split("/"):
             return self.send(403, "image-store 의 그림만 받는다\n")

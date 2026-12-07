@@ -19,8 +19,10 @@ argument-hint: "(선택) 띄울 파일 경로들, host=<name>"
    `run.sh add <PORT> FILE...`
    - md 는 서버가 GFM·코드 하이라이트·mermaid 로 렌더링하고, 파일을 고치면 브라우저가 1초 안에 새로고침
      없이 갱신된다. 그 밖의 파일은 원본 그대로 준다.
-   - 이슈·PR 처럼 넣은 image-store 그림(`https://oss.navercorp.com/lens-dev/image-store/raw/...`)은 서버가 gh
-     토큰으로 받아 보여 준다. 미리보기는 다른 사이트라 브라우저의 oss 로그인 쿠키가 안 실린다. 다른 저장소는 열지 않는다.
+   - 이슈·PR 처럼 넣은 GHE 그림 저장소의 그림(`https://<GHE>/<owner>/<repo>/raw/...`)은 서버가 gh 토큰으로
+     받아 보여 준다. 미리보기는 다른 사이트라 브라우저의 GHE 로그인 쿠키가 안 실린다. 열 저장소 하나를
+     `$WEB_SHOW_IMAGE_STORE` 나 `~/.claude/web-show-image-store.txt` 에 `<GHE 호스트>/<owner>/<repo>` 한 줄로
+     둔다(회사 머신은 kil9conf 재적용이 만든다). 설정이 없으면 그림을 바꾸지 않고, 다른 저장소는 열지 않는다.
    - 등록한 파일의 디렉터리가 그 URL 의 루트라 상대 경로 이미지·css·다른 md 도 열린다.
    - md 화면 왼쪽 위 '편집' 을 누르면 원문을 고쳐 저장(Ctrl+S)할 수 있다. 등록한 파일 자체만 쓰고, 불러온 뒤
      파일이 바깥(nvim·에이전트)에서 바뀌었으면 저장을 거절하고 '내 글로 덮어쓰기' 를 고르게 한다. 그러니

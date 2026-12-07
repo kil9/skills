@@ -37,7 +37,7 @@ description: 현재 브랜치를 리모트와 동기화한다(pull rebase 우선
      닿는 머신의 /sync 가 회수하므로 그대로 진행한다. 발산 리모트는 스크립트가 경고와 해소
      명령을 출력한다. **발산 해소를 rebase 로 대신하지 말 것** — 다른 리모트에 이미 push 된
      커밋이 재작성돼 발산이 리모트 간에 핑퐁친다(그래서 기본 pull 도 `--rebase=merges` 다).
-   - **사내 리모트는 기본 skip**: URL 에 `naver.ghe.com`·`oss.navercorp.com` 이 든 리모트는
+   - **사내 리모트는 기본 skip**: URL 에 `naver.ghe.com`·`oss.navercorp.com` 이 든 리모트는 <!-- private-ok -->
      프로브조차 하지 않는다 — 장비 대부분이 사외라 사내 GHE 타임아웃(리모트당 최대 7초)을
      매번 기다리지 않기 위해서다. upstream 이 사내인 체크아웃(`workflow`)은 통째로 빠진다.
      **사내 장비만** 머신 로컬 `~/.claude/sync-skip-remotes.conf` 를 두어 기본값을 통째로
