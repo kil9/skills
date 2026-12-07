@@ -1,6 +1,6 @@
 ---
 name: spin-off
-description: 지금 세션의 일과 별개인 작업을 Herdr 의 새 claude 세션(`ca`)으로 떼어 내, 사용자가 그 세션에서 직접 이어 가게 한다. 대상 저장소의 space 에 탭을 붙이고, 그런 space 가 없으면 새로 만든다. "새 탭 열어서 ca로 / 따로 시작해 / 새 세션으로 넘겨" 라고 할 때, 그리고 `/spin-off m-20` 처럼 backlog id 를 넘겨 그 태스크를 새 세션의 /sb 로 돌리게 할 때. 결과를 돌려받는 위임(Agent·pane 워커)이 아니다. 사용자가 프롬프트에 `/spin-off` 를 적었거나 직접 요청했을 때 부른다. 자율 호출은 삼간다.
+description: 지금 세션과 별개인 작업을 Herdr 의 새 claude 세션으로 떼어 사용자가 직접 이어 가게 한다(대상 저장소 space 에 탭, `/spin-off m-20` 이면 그 태스크를 /sb 로). 결과를 돌려받는 위임이 아니다. 사용자가 `/spin-off` 를 적었거나 직접 요청했을 때만 부른다.
 argument-hint: "(선택) 넘길 작업 설명 | backlog id(m-20, task-12) | 슬래시 명령(/grill ...) — 생략하면 직전 대화에서 넘기라고 한 일"
 ---
 

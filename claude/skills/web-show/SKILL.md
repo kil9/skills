@@ -1,6 +1,6 @@
 ---
 name: web-show
-description: 이 세션의 산출물(md·html·이미지·pdf, 또는 프론트엔드 개발 서버)을 브라우저 URL(http://<FQDN>:<port>/)로 띄워 보여준다. "브라우저로 띄워줘 / 웹으로 보여줘 / 미리보기 URL 줘 / web show" 라고 할 때, 그리고 사용자가 볼 HTML·문서 미리보기가 필요할 때(Artifact 대신). side-show 의 브라우저판이다.
+description: 이 세션의 산출물(md·html·이미지·pdf, 개발 서버)을 브라우저 URL(FQDN)로 띄운다. "브라우저로 띄워줘 / 미리보기 URL" 이라고 할 때, 그리고 사용자가 볼 HTML·문서 미리보기가 필요할 때(Artifact 대신).
 argument-hint: "(선택) 띄울 파일 경로들, host=<name>"
 ---
 

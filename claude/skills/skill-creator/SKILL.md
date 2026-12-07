@@ -1,5 +1,5 @@
 ---
-description: kil9 스킬 repo(skills·skills-naver·workflow·gadgets)의 스킬을 만들거나 고치기 전에 읽는 작성 원칙 — 호출 형태 선택, description 쓰는 법, 정보 위계, 분할·가지치기, 실패 양상. 스킬 eval·벤치마크 실행은 anthropic-skills:skill-creator 몫이다.
+description: kil9 스킬 repo 의 스킬을 만들거나 고치기 전에 읽는 작성 원칙 — 호출 형태, description 과 그 상한, 정보 위계, 분할, 실패 양상. eval 실행은 anthropic-skills:skill-creator.
 ---
 
 스킬은 확률적(stochastic) 시스템에서 결정성(determinism)을 끌어내기 위해 존재한다. **예측 가능성** — 에이전트가 매 실행마다 같은 *출력*을 내는 것이 아니라 같은 *과정*을 밟는 것 — 이 근원적 미덕이며, 아래의 모든 레버는 이를 위해 복무한다.
@@ -8,7 +8,7 @@ description: kil9 스킬 repo(skills·skills-naver·workflow·gadgets)의 스킬
 
 ## 호출 (Invocation)
 
-**kil9 스킬 repo 에서는 사용자 호출형(`disable-model-invocation: true`)을 쓰지 않는다** — 아래 두 선택지는 일반론이고, kil9 repo 의 답은 늘 모델 호출형이다. 그 플래그를 단 스킬은 메시지 맨 앞에서만 확장돼, 사용자가 문장 끝에 `/cipd` 처럼 붙이면 발동하지 않는다. 부작용이 큰 스킬(push·배포·PR·PC 종료)도 모델 호출형으로 두고 description 끝에 "사용자가 프롬프트에 `/x` 를 적었거나(문장 끝 포함) 직접 요청했을 때 부른다. 자율 호출은 삼간다." 를 적는다(kil9conf doc-29 §22).
+**kil9 스킬 repo 에서는 사용자 호출형(`disable-model-invocation: true`)을 쓰지 않는다** — 아래 두 선택지는 일반론이고, kil9 repo 의 답은 늘 모델 호출형이다. 그 플래그를 단 스킬은 메시지 맨 앞에서만 확장돼, 사용자가 문장 끝에 `/cipd` 처럼 붙이면 발동하지 않는다. 부작용이 큰 스킬(push·배포·PR·PC 종료)도 모델 호출형으로 두고 description 끝에 "사용자가 `/x` 를 적었거나 직접 요청했을 때만 부른다." 를 적는다 — 문장 끝에 붙인 `/x` 도 여기에 든다(kil9conf doc-29 §22). 별칭 스킬은 "/<원본> 의 별칭. 사용자가 `/x` 를 적었을 때만 부른다." 한 줄로 끝낸다.
 
 서로 다른 비용을 치르는 두 선택지가 있다:
 
@@ -26,6 +26,18 @@ description: kil9 스킬 repo(skills·skills-naver·workflow·gadgets)의 스킬
 - **스킬의 주도어를 앞쪽에 배치하라** — 설명은 주도어가 호출 작업을 수행하는 자리다.
 - **분기 하나당 트리거 하나.** 같은 분기를 다른 말로 바꿔 부르는 동의어는 **중복**이다 — 'TDD로 기능을 만든다 … 테스트 우선 개발을 요청한다' 는 하나의 분기를 두 번 쓴 것이다. 응축하라; 진짜로 구별되는 분기만 남긴다.
 - **본문에 이미 있는 정체성 서술은 잘라낸다.** 설명에는 트리거만, 그리고 '다른 스킬이 …을 필요로 할 때' 같은 도달 절(reach clause)만 남긴다.
+
+### 상한 (listing budget)
+
+- **한 스킬은 200자 안팎, 많아야 250자**(description 과 `when_to_use` 를 합친 글자 수). 트리거 예시는 대표 둘,
+  짝 스킬 안내는 한 구절까지만 둔다.
+- **kil9 스킬 repo 전체 합계는 9,000자 안팎**을 넘기지 않는다. 새 스킬을 더하면 다른 스킬을 깎아 맞춘다.
+- 근거: Claude Code 는 스킬 목록을 컨텍스트 창의 일정 비율(`skillListingBudgetFraction`, 기본 0.01) 안에
+  싣고, 넘치면 **덜 호출된 스킬부터 설명을 떼고 이름만 남긴다** — 그 스킬은 자동 발동이 사실상 꺼진다.
+  한 항목은 `skillListingMaxDescChars`(기본 1536)에서 잘린다. 목록에는 내장·플러그인 스킬도 함께 실린다.
+- 실측(2026-12-07, kil9conf task-648): 합계 15,983자일 때 내장 스킬 약 7.3k자와 겹쳐 5개 스킬의 설명이
+  목록에서 빠졌고, 8,841자로 줄이자 전부 떴다. 예산의 단위(글자·토큰)는 문서에 없다 — 그래서 상한을
+  실측 여유 기준으로 잡았다. 추정치는 `/doctor` 로도 볼 수 있다.
 
 ## 정보 위계 (Information hierarchy)
 
