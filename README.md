@@ -7,7 +7,6 @@
 ```
 claude/skills/<skill>/   # SKILL.md + 부속 스크립트 실체
 claude/skills/references/ # 여러 스킬이 함께 쓰는 절차·스크립트(스킬 아님)
-claude/agents/<name>.md  # Claude Code 서브에이전트 정의
 ```
 
 - **두 스킬 이상에 같은 절차를 복사하지 않는다.** 복사본은 한쪽만 고쳐져 어긋난다. 두 번째 사본이 생길 때 `claude/skills/references/` 로 끌어올리고 각 스킬에는 경로만 남긴다(예: `vi-pane.md`). 사내 repo(skills-naver)도 `~/.claude/skills/references/…` 로 가리킨다. 경로가 깨지면 `tests/check-skill-refs.sh` 가 `verify.sh` 에서 잡는다.
@@ -43,8 +42,8 @@ done
 
 각 스킬의 동작·호출법은 해당 디렉터리의 `SKILL.md` 가 정본이다.
 
-서브에이전트: `claude/agents/*.md` 에 review-cleancode, review-logic,
-review-performance, review-security 4종을 둔다.
+서브에이전트 정의(`claude/agents/`)는 두지 않는다. review-* 4종을 2026-12-07 에 지웠다 — 리뷰
+관점·점검 항목은 그것을 쓰는 스킬 본문에 두고, 몇 개를 어떤 모델로 띄울지는 메인 에이전트가 정한다.
 
 ## 라이선스
 
