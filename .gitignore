@@ -1,9 +1,8 @@
 __pycache__/
 *.pyc
-*/skills/web-show/host.local
-*/skills/web-show/host.cache
 
-# 실행 중 생기는 것 — 로컬 worktree, 걷어 낸 paste-image 스킬이 남긴 로그·캐시
+# 실행 중 생기는 것 — 로컬 worktree, 스킬별 호스트 설정·캐시(host.local·host.cache)와 런타임 tmp/.
+# 스킬마다 따로 적지 않고 일반화한다(kil9conf task-649): 지운 스킬의 잔재가 남아도 추적되지 않는다.
 .claude/worktrees/
-*/skills/paste-image/host.cache
-*/skills/paste-image/tmp/
+claude/skills/*/host.*
+claude/skills/*/tmp/
