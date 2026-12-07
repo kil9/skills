@@ -67,7 +67,7 @@ Skill 호출 없이 스킬 본문을 따랐다). 단 **Git Bash 에서 인자로
 
 5. **띄우기.**
    - **앱**: `~/.claude/skills/spin-off/spin-off-app.sh <repo> <prompt file> <name> '<탭 제목>'`. 출력 JSON 의 `app` 이
-     `claude-code` 이고 `tab_name` 이 탭 제목이면 성공(exit 0). `trust-prompt` 면 처음 보는 folder 의 신뢰 확인에서 멈춘 것 — 기본 선택이
+     `claude-code` 이고 `tab_name` 이 탭 제목이면 성공(exit 0). `~/work` 아래 git 저장소는 스크립트가 띄우기 전에 `.claude.json` 의 `projects[<경로>].hasTrustDialogAccepted` 를 켜 두어 신뢰 확인이 뜨지 않는다. 그래도 `trust-prompt` 면 그 밖의 folder 가 신뢰 확인에서 멈춘 것 — 기본 선택이
      "No, exit" 라 대신 누르지 말고 사용자에게 그 탭에서 고르라고 알린다. `none` 이면 `hc read <terminal> --lines 40`
      으로 화면을 보고 원인을 보고한다.
    - **TUI**: 아래 'TUI 경로'.

@@ -56,6 +56,20 @@ if [ -z "$space" ]; then
 fi
 tab="tb$(head -c16 /dev/urandom | xxd -p)"
 
+# 1.5) ~/work 아래 git 저장소면 폴더 신뢰를 미리 기록해 신뢰 프롬프트를 건너뛴다(2026-12-07 사용자 지시).
+#      키를 대신 누르지 않는 이유: 기본 선택이 "No, exit" 라 잘못 보내면 세션이 끝난다. 그 밖의 폴더는 사람이 고른다.
+cfg="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json"
+if ! $win && [ -f "$cfg" ] && case "$repo_real/" in "$(realpath -m "$HOME/work")"/*) true ;; *) false ;; esac &&
+  git -C "$repo_real" rev-parse --git-dir >/dev/null 2>&1; then
+  tmp="$(mktemp "$cfg.XXXXXX")"
+  if jq --arg a "$repo_real" --arg b "$(realpath -ms "$repo")" \
+    'reduce ([$a, $b] | unique[]) as $p (.; .projects[$p].hasTrustDialogAccepted = true)' "$cfg" >"$tmp"; then
+    chmod --reference="$cfg" "$tmp" && mv "$tmp" "$cfg"
+  else
+    rm -f "$tmp"
+  fi
+fi
+
 # 2) 띄우기. hc run 은 호출한 쪽 환경을 넘기지 않으므로 ccs 프로필을 env 로 직접 싣는다.
 #    ca 는 login zsh 의 alias 라 K9_RUN 으로 첫 프롬프트에 타이핑시킨다.
 if $win; then
