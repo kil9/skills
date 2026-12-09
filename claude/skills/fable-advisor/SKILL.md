@@ -1,6 +1,6 @@
 ---
 name: fable-advisor
-description: 요청·답안·계획을 Fable 에 넘겨 자문을 받고 가치 있는 것만 반영한다. 사용자가 `/fable-advisor` 를 적었을 때만 부른다.
+description: 요청·답안·계획을 Fable 에 넘겨 자문받는다. 사용자가 `/fable-advisor` 를 적었을 때만 부른다.
 ---
 
 # Fable Advisor

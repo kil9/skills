@@ -1,5 +1,5 @@
 ---
-description: backlog 의 Done 태스크와 끝난 마일스톤을 아카이브하고 어긋난 엔트리를 고친다. "완료 태스크 정리 / 보드 정리" 라고 할 때, 그리고 태스크를 Done 으로 닫는 스킬이 끝날 때 항상.
+description: backlog 의 Done 태스크와 끝난 마일스톤을 아카이브하고 어긋난 엔트리를 고친다.
 ---
 
 backlog 의 완료(Done) 태스크를 `backlog/archive/tasks/` 로 옮기고, **그 결과 남은 일이 없어진 마일스톤을 `backlog/archive/milestones/` 로 아카이브한다**. `backlog cleanup` 은 age 플래그가 없는 **대화형 전용**이라 자동화가 안 되므로, 동일 동작을 `git mv` 로 하는 스크립트로 대체한다. backlog.md 1.54.0 이 정리 대상을 옛 `backlog/completed/` 에서 `backlog/archive/tasks/` 로 바꿨고, `backlog task archive <id>` 도 파일을 내용 그대로 옮기기만 하므로 결과가 같다. 옛 `completed/` 는 새로 쓰지 않는다 — CLI 가 archived 로 계속 읽고, 남아 있으면 `backlog doctor --fix` 로 옮긴다. 정리는 backlog 데이터(태스크·마일스톤 파일)만 건드리며 코드는 손대지 않는다.

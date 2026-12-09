@@ -1,5 +1,5 @@
 ---
-description: 작업 계획을 세우고 저장소를 backlog 로 초기화한다. "계획 세워줘 / backlog 만들어줘" 라고 할 때. 구현은 시작하지 않는다.
+description: 작업 계획을 세우고 저장소를 backlog 로 초기화한다.
 ---
 
 작업 설명: `$ARGUMENTS`

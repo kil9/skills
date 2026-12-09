@@ -1,6 +1,6 @@
 ---
 name: wrap
-description: 세션을 닫기 전에 알게 된 것·진행 상태·남은 일을 backlog·문서·스킬·메모리에 기록하고 커밋한다. "세션 닫기 전에 기록해줘 / wrap up" 이라고 할 때. 공개 TIL 은 /publish-til.
+description: 세션을 닫기 전에 알게 된 것·진행·남은 일을 기록하고 커밋한다.
 argument-hint: "(선택) 특히 남길 것, 또는 그것만 남길 학습 하나"
 ---
 

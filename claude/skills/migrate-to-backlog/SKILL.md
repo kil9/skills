@@ -1,5 +1,5 @@
 ---
-description: 옛 PLAN.md 저장소를 backlog 로 전환한다. "backlog 로 옮겨줘 / PLAN.md 전환해줘" 라고 할 때.
+description: 옛 PLAN.md 저장소를 backlog 로 전환한다.
 ---
 
 전환할 대상: `$ARGUMENTS`

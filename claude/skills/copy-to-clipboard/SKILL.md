@@ -1,6 +1,6 @@
 ---
 name: copy-to-clipboard
-description: 명령·텍스트·키를 OSC 52 로 사용자 로컬 클립보드에 넣는다(SSH·herdr 너머). "클립보드에 넣어줘 / 복사해줘" 라고 할 때.
+description: 텍스트를 OSC 52 로 사용자 로컬 클립보드에 넣는다(SSH·herdr 너머).
 ---
 
 # /copy-to-clipboard

@@ -1,6 +1,6 @@
 ---
 name: web-show
-description: 이 세션의 산출물(md·html·이미지·pdf, 개발 서버)을 브라우저 URL(FQDN)로 띄운다. "브라우저로 띄워줘 / 미리보기 URL" 이라고 할 때, 그리고 사용자가 볼 HTML·문서 미리보기가 필요할 때(Artifact 대신).
+description: 이 세션의 산출물(md·html·이미지·개발 서버)을 브라우저 URL 로 띄운다.
 argument-hint: "(선택) 띄울 파일 경로들, host=<name>"
 ---
 

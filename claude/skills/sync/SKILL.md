@@ -1,5 +1,5 @@
 ---
-description: 현재 브랜치를 리모트와 동기화한다(pull rebase 우선 + 모든 리모트 push). 워킹트리가 dirty 면 동기화 후 변경을 커밋하고 다시 push 한다.
+description: 현재 브랜치를 리모트와 동기화한다(pull rebase + 모든 리모트 push).
 ---
 
 먼저 `git status --porcelain` 로 dirty 여부를 확인해 기억한다(2단계 진행 조건). 그다음:

@@ -1,5 +1,5 @@
 ---
-description: 저장소를 분석해 README.md·AGENTS.md 를 쓴다(CLAUDE.md 는 만들지 않는다). "프로젝트 초기화 / init project / 문서 만들어줘" 라고 할 때. 작업 계획은 /init-backlog 몫이다.
+description: 저장소를 분석해 README.md·AGENTS.md 를 쓴다.
 ---
 
 현재 저장소를 분석하여 README.md, AGENTS.md 를 신규 작성한다.

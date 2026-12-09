@@ -1,5 +1,5 @@
 ---
-description: 현재 repo 를 /sync 하고 다른 머신(Herdr 앱 등록 머신 또는 all-sync-hosts.conf)의 같은 체크아웃도 pull 한다. 사용자가 `/all-sync` 를 적었거나 "전 머신 동기화" 처럼 직접 요청했을 때만 부른다.
+description: 현재 repo 를 /sync 하고 다른 머신의 같은 체크아웃도 pull 한다. 사용자가 `/all-sync` 를 적었거나 직접 요청했을 때만 부른다.
 ---
 
 1. **로컬 동기화**: `Skill("sync")` 를 그대로 따른다(dirty 면 커밋·push 까지). 완료 기준: 현재 브랜치가

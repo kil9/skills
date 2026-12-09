@@ -1,5 +1,5 @@
 ---
-description: 작업·아이디어를 backlog 에 태스크·마일스톤·draft 중 맞는 형태로 등록한다. "백로그에 넣어줘 / 나중에 해보자, 적어만 둬 / draft 태스크로 올려줘" 라고 할 때. 착수는 /start-backlog.
+description: 작업·아이디어를 backlog 에 태스크·마일스톤·draft 로 등록한다.
 ---
 
 등록할 것: `$ARGUMENTS`

@@ -1,5 +1,5 @@
 ---
-description: (사외) 정적 콘텐츠를 공개 kil9/til 에 페이지로 올려 GitHub Pages 로 배포한다. "TIL 올려줘" 라고 할 때. 사내는 /publish-naver.
+description: "(사외) 정적 콘텐츠를 공개 kil9/til 에 올려 GitHub Pages 로 배포한다."
 ---
 
 호출: `/publish-til [<slug>]`

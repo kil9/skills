@@ -1,5 +1,5 @@
 ---
-description: 에이전트용 문서(AGENTS.md, CLAUDE.md, SKILL.md, 커맨드)를 압축해 정보 단가를 높인다. 사용자가 문서/스킬 압축·다이어트·zip-it 을 요청할 때.
+description: 에이전트용 문서(AGENTS.md·SKILL.md 등)를 압축한다.
 ---
 
 # Zip It

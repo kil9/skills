@@ -1,6 +1,6 @@
 ---
 name: show-qr
-description: URL·텍스트를 유니코드 블록 QR 로 응답에 띄운다(폰 카메라로 찍는 용도). "QR 띄워줘" 라고 할 때.
+description: URL·텍스트를 유니코드 QR 로 응답에 띄운다.
 ---
 
 # /show-qr

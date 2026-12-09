@@ -1,5 +1,5 @@
 ---
-description: 커밋·push(/cip 전 흐름)와 이 repo 의 배포를 함께 끝낸다. 사용자가 `/cipd` 를 적었거나 "커밋 푸시 배포해줘" 라고 직접 요청했을 때만 부른다.
+description: 커밋·push 와 배포를 함께 끝낸다. 사용자가 `/cipd` 를 적었거나 직접 요청했을 때만 부른다.
 ---
 
 `/cip` 에 **배포**를 더한 스킬이다. `$ARGUMENTS` 는 `/cip` 과 동일하게 해석한다(일반 모드=커밋 메시지 힌트, worktree 모드=대상 브랜치 override).

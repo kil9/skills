@@ -1,6 +1,6 @@
 ---
 name: side-show
-description: 방금 만들거나 크게 고친 문서를 herdr 옆 pane 에 vi 로 띄운다(herdr 안에서만). "옆에 띄워줘" 라고 할 때.
+description: 방금 만든 문서를 herdr 옆 pane 에 vi 로 띄운다.
 argument-hint: "(선택) 열어 볼 파일 경로들 — 생략하면 이 세션에서 방금 만든 문서를 자동 선정"
 ---
 

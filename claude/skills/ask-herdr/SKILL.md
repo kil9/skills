@@ -1,6 +1,6 @@
 ---
 name: ask-herdr
-description: Chrome 사이드패널에서 보는 페이지를 그것을 만든 Herdr 세션에 묻는 확장 Ask Herdr 를 설치·사용·고장 대응한다. "Ask Herdr 깔아줘 / 사이드패널이 답을 안 준다" 라고 할 때, 또는 세션에 `[브라우저 사이드패널에서 온 질문]` 이 들어왔을 때.
+description: Chrome 확장 Ask Herdr 를 설치·고장 대응한다. 세션에 `[브라우저 사이드패널에서 온 질문]` 이 들어왔을 때도.
 ---
 
 코드와 정본 문서는 저장소 `kil9/ask-herdr`(github.com, private, 클론 위치 관례 `~/work/kil9/ask-herdr`)에
