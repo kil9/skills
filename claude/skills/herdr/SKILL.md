@@ -1,6 +1,6 @@
 ---
 name: herdr
-description: Control herdr from inside it: workspaces, tabs, panes, spawning agents, reading output, waiting on state. Use inside herdr (HERDR_ENV=1 or HC_TERMINAL_SOCKET).
+description: Control herdr from inside it: workspaces, tabs, panes, spawning agents, reading output, waiting on state. Use when running inside herdr (TUI with HERDR_ENV=1, or the Herdr app with HC_TERMINAL_SOCKET).
 ---
 
 # herdr — agent skill

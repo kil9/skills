@@ -1,6 +1,6 @@
 ---
 name: spin-off
-description: 지금 세션과 별개인 작업을 Herdr 새 claude 세션으로 떼어 사용자가 직접 이어 가게 한다(`/spin-off m-20` 이면 그 태스크를 /sb 로). 결과를 돌려받는 위임이 아니다. 사용자가 `/spin-off` 를 적었거나 직접 요청했을 때만 부른다.
+description: 지금 세션과 별개인 작업을 Herdr 의 새 claude 세션으로 떼어 사용자가 직접 이어 가게 한다(대상 저장소 space 에 탭, `/spin-off m-20` 이면 그 태스크를 /sb 로). 결과를 돌려받는 위임이 아니다. 사용자가 `/spin-off` 를 적었거나 직접 요청했을 때만 부른다.
 argument-hint: "(선택) 넘길 작업 설명 | backlog id(m-20, task-12) | 슬래시 명령(/grill ...) — 생략하면 직전 대화에서 넘기라고 한 일. 인자 속 /wrap 은 이 세션 몫"
 ---
 
