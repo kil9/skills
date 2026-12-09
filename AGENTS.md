@@ -5,7 +5,7 @@
 ## 스킬을 만들거나 고치기 전에
 
 - `claude/skills/skill-creator/SKILL.md` 를 먼저 읽는다 — 호출 형태, description 과 그 상한(한 스킬 250자,
-  kil9 스킬 repo 합계 12,000자 안팎), 정보 위계, 분할.
+  kil9 스킬 repo 합계 9,000자 안팎), 정보 위계, 분할.
 - `disable-model-invocation: true` 를 걸지 않는다(kil9 전역 규칙 §22). 부작용이 큰 스킬도 모델 호출을 열고
   description 끝에 "사용자가 `/x` 를 적었거나 직접 요청했을 때만 부른다." 를 적는다.
 - 두 스킬 이상에 같은 절차를 복사하지 않는다 — `claude/skills/references/` 로 끌어올린다(README '구조').
