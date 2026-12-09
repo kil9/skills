@@ -22,6 +22,8 @@ argument-hint: "(선택) 주제 또는 기존 덱 디렉터리, 고칠 장(예: 
 | 실습 | 없음(읽기 자료) |
 | 보는 법 | 로컬 미리보기로 사용자 혼자 본다. 게시는 사용자가 따로 요청할 때 별도 스킬로 |
 
+규칙·설계가 정해진 과정을 설명하는 발표형 덱이면 이야기 순서는 `problem-solving-slide-style` 을 따른다.
+
 ## 2. 만드는 순서
 
 스크립트는 `~/.claude/skills/make-slides/scripts/` 에 있다(아래 `$S`). 부품 API 는 `references/api.md`.
