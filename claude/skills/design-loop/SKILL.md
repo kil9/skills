@@ -27,6 +27,9 @@ description: 프론트엔드 화면을 렌더링 채점과 개선 반복으로 �
 - 스크린샷 직전에 마우스를 (0,0)으로 치운다(`page.mouse.move(0, 0)`). playwright 의 마우스는 `goto` 뒤에도 마지막
   클릭 위치에 남아 같은 자리의 버튼이 hover 색으로 찍히고, 채점자는 그것을 '색조가 어긋난 버튼' 결함으로 읽는다.
 - 데스크톱도 `deviceScaleFactor: 2` 로 찍는다(모바일과 같은 해상도로 결함을 본다).
+- 다크 테마는 열린 페이지에서 `data-theme` 을 바꾸자마자 찍지 않는다 — 배경 `transition` 의 중간이 찍혀 채점자가
+  '다크에서 칸이 밝은 회색으로 남는다' 를 치명으로 적는다(2026-12-09, 실제로는 정상). 저장된 테마로 처음부터 연다
+  (`addInitScript` 로 테마 저장 키를 심거나 `colorScheme: 'dark'`), 또는 바꾼 뒤 전환 시간보다 오래 기다린다.
 - 채점자가 라틴 글자 사이 벌어짐("Graf ana", "OT P")을 짚으면 캡처 탓으로 넘기지 않는다. Pretendard **정적**
   웹폰트(`dist/web/static/`)가 Linux 크로미움에서 배율과 상관없이 그렇게 그린다 — 실제 Linux 사용자에게도 보이는
   결함이고, 같은 패키지의 가변 판(`dist/web/variable/pretendardvariable.min.css`, `"Pretendard Variable"`)으로
