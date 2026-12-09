@@ -90,11 +90,12 @@ def write_index(c, built, out: Path):
     t = table(["#", "제목", "마치면 할 수 있는 것", "장"], rows, align="lllr", widths=["6%", "28%", None, "6%"])
     fig = c.cover_figure(None) if hasattr(c, "cover_figure") else ""
     html = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(c.TITLE)}</title><style>{deck.CSS}
+{{FONT}}<title>{esc(c.TITLE)}</title><style>{deck.CSS}
 body{{overflow:auto}} main{{max-width:1180px;margin:0 auto;padding:40px 16px 60px}} table.t td a{{color:var(--acc-ink);font-weight:650;text-decoration:none}}
 .muted{{color:var(--mute)}} h1{{margin-bottom:6px}} .sub{{color:var(--fg2);margin:0 0 22px}}</style></head>
 <body><main><h1>{esc(c.TITLE)}</h1><p class="sub">덱 {len(built)}개 · 총 {total}장 · 슬라이드는 ←/→ 로 넘깁니다</p>
 {fig or ""}<div style="height:22px"></div>{t}</main></body></html>"""
+    html = html.replace("{FONT}", deck.font_face(html), 1)
     (out / "index.html").write_text(html, encoding="utf-8")
     print(f"wrote out/index.html  total {total} slides")
 

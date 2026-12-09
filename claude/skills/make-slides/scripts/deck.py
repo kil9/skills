@@ -16,8 +16,14 @@ build.py 가 <프로젝트>/course.py 를 읽고 out/dNN.html 과 out/index.html
 """
 from __future__ import annotations
 
+import base64
+import glob
+import hashlib
 import html
+import os
 import re
+import sys
+from pathlib import Path
 
 # build.py 가 course.py 를 읽어 채운다
 COURSE = ""
@@ -115,7 +121,7 @@ def txt(x, y, s, cls: str = "", anchor: str = "start", size: float | None = None
     return f'<text x="{x}" y="{y}"{c} text-anchor="{anchor}"{st}>{s}</text>'
 
 
-def box(x, y, w, h, title: str = "", sub=None, cls: str = "", rx: int = 8, size: float | None = None) -> str:
+def box(x, y, w, h, title: str = "", sub=None, cls: str = "", rx: int = 2, size: float | None = None) -> str:
     """제목(굵게)과 보조 줄(여러 줄 가능)을 가운데 정렬한 상자."""
     subs = [] if sub is None else ([sub] if isinstance(sub, str) else list(sub))
     o = [f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" class="bx {cls}"/>']
@@ -151,8 +157,11 @@ def line(x1, y1, x2, y2, cls: str = "grid") -> str:
     return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" class="{cls}"/>'
 
 
-def rect(x, y, w, h, cls: str = "", rx: int = 3) -> str:
+def rect(x, y, w, h, cls: str = "", rx: int = 2) -> str:
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" class="bx {cls}"/>'
+
+
+_BAR = {"acc": "f-acc", "ok": "f-ok", "warn": "f-warn", "bad": "f-bad", "mute": "f-mute", "": "f-mute"}
 
 
 def hbars(items, w: int = 1100, unit: str = "", maxv=None, label: str = "막대 그래프", bar_h: int = 26, lw: int = 260) -> str:
@@ -165,6 +174,7 @@ def hbars(items, w: int = 1100, unit: str = "", maxv=None, label: str = "막대 
     for i, it in enumerate(items):
         name, v = it[0], it[1]
         c = it[2] if len(it) > 2 else "acc"
+        c = _BAR.get(c, c)  # 막대는 진한 단색으로(옅은 상자 색은 막대로 쓰면 흐리다). 값 글자는 막대 옆이라 얹히지 않는다
         y = 6 + i * (bar_h + gap)
         bw = max(2, (w - lw - 120) * v / maxv)
         o.append(txt(lw - 12, y + bar_h / 2 + 6, name, "", "end"))
@@ -224,65 +234,67 @@ class Deck:
 
 # ------------------------------------------------------------------ 페이지
 CSS = r"""
-:root{--bg:#f6f7f9;--paper:#ffffff;--fg:#1b1f27;--fg2:#4a5160;--mute:#8a909c;--line:#dfe2e8;--line2:#c4c9d2;
---soft:#f1f3f6;--acc:#2f62d8;--acc-soft:#e6edfc;--acc-ink:#1d45a8;--warn:#b7791f;--warn-soft:#fbf1df;
---bad:#c2410c;--bad-soft:#fde8de;--ok:#17803d;--ok-soft:#e1f3e7;--code:#f3f4f7;
---sans:"Pretendard","Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;--mono:"JetBrains Mono","D2Coding",ui-monospace,monospace}
-@media (prefers-color-scheme: dark){:root{--bg:#111418;--paper:#181c22;--fg:#e6e9ef;--fg2:#aeb4c0;--mute:#737a87;--line:#2a3039;--line2:#3a414c;
---soft:#1f242c;--acc:#7aa2ff;--acc-soft:#1c2a4a;--acc-ink:#b9ccff;--warn:#e0a84a;--warn-soft:#3a2d16;--bad:#ff8a5c;--bad-soft:#3d2218;
---ok:#5cc985;--ok-soft:#173222;--code:#1f242c}}
+:root{--bg:#e4e2dc;--paper:#f7f6f2;--fg:#1d1d1b;--fg2:#4a4944;--mute:#8a8780;--line:#dcd9d1;--line2:#b8b4aa;
+--soft:#ebe9e3;--acc:#2446c4;--acc-soft:#dfe5f5;--acc-ink:#1b3595;--warn:#a5780b;--warn-soft:#f1e6c8;
+--bad:#ad431d;--bad-soft:#f2ddd3;--ok:#4c6a22;--ok-soft:#e2e8d1;--code:#ebe9e3;
+--sans:"Deck Sans","Noto Sans KR","Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;--mono:"JetBrains Mono","D2Coding",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){:root{--bg:#111110;--paper:#1b1b19;--fg:#ecebe6;--fg2:#b8b6ae;--mute:#7e7c75;
+--line:#31302c;--line2:#4a4843;--soft:#252421;--acc:#8ca5ff;--acc-soft:#1f294a;--acc-ink:#c4d0ff;--warn:#d6a73f;--warn-soft:#382d14;
+--bad:#ee8a63;--bad-soft:#3c2219;--ok:#9dbd66;--ok-soft:#262f19;--code:#252421}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--sans)}
-body{overflow:hidden}
+body{overflow:hidden;font-feature-settings:"tnum" 1;word-break:keep-all;overflow-wrap:break-word}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center}
-section.s{position:absolute;inset:0;display:none;flex-direction:column;padding:34px 48px 40px;background:var(--paper);
- border:1px solid var(--line);border-radius:6px;font-size:21px;line-height:1.5}
+section.s{position:absolute;inset:0;display:none;flex-direction:column;padding:46px 60px 92px;background:var(--paper);
+ font-size:20px;line-height:1.5}
 section.s.on{display:flex}
-.eb{font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--acc);font-weight:600;margin-bottom:4px}
-h1{font-size:40px;margin:0 0 16px;letter-spacing:-.02em;line-height:1.2}
-h2{font-size:29px;margin:0 0 16px;letter-spacing:-.015em;line-height:1.28;font-weight:750}
-.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;justify-content:center}
-.say p{margin:0;color:var(--fg2);font-size:19px;line-height:1.55}
-.say p b{color:var(--fg)}
-p.src{margin:0;font-size:13px;color:var(--mute)}
-.cols{display:grid;gap:26px;align-items:center}
+section.s::before{content:"";position:absolute;left:60px;right:60px;bottom:66px;border-top:1px solid var(--line2)}
+section.s::after{content:attr(data-n);position:absolute;right:60px;bottom:28px;font-size:13px;color:var(--mute)}
+.eb{position:absolute;left:60px;bottom:28px;width:190px;font-size:13px;font-weight:700;color:var(--fg)}
+h1{font-size:62px;line-height:1.12;letter-spacing:-.035em;font-weight:760;margin:28px 0 36px}
+h2{font-size:33px;line-height:1.24;letter-spacing:-.024em;font-weight:720;margin:0 0 24px;max-width:1100px;text-wrap:balance}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:18px;justify-content:flex-start}
+.say p{margin:0;color:var(--fg2);font-size:19px;line-height:1.6}
+.say p b{color:var(--fg);font-weight:700}
+p.src{position:absolute;left:270px;right:120px;bottom:28px;margin:0;font-size:12.5px;line-height:1.45;color:var(--mute)}
+.cols{display:grid;gap:40px;align-items:start}
 .cols>div{min-width:0;display:flex;flex-direction:column;gap:12px}
-table.t{width:100%;border-collapse:collapse;font-size:18px;line-height:1.4}
-table.t th{text-align:left;font-weight:650;color:var(--fg2);font-size:15px;padding:7px 10px;border-bottom:2px solid var(--line2);background:var(--soft)}
-table.t td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-table.t .r{text-align:right;font-variant-numeric:tabular-nums}
+table.t{width:100%;border-collapse:collapse;font-size:19px;line-height:1.42}
+table.t th{text-align:left;font-weight:700;color:var(--fg);font-size:14px;padding:4px 10px 7px;border-bottom:2px solid var(--fg)}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t td:first-child{font-weight:650}
+table.t .r{text-align:right}
 table.t .c{text-align:center}
-table.t td.r{font-family:var(--mono);font-size:.94em}
-table.t tr.hl td{background:var(--acc-soft)}
-table.t code,.say code{font-family:var(--mono);font-size:.86em;background:var(--code);padding:1px 5px;border-radius:4px}
-table.t dfn{font-style:normal;font-weight:700;color:var(--acc-ink)}
-table.t.sm{font-size:15.5px} table.t.sm td,table.t.sm th{padding:5px 8px}
-table.t.goals td{font-size:18px}
+table.t tr.hl td{background:var(--acc-soft);color:var(--acc-ink)}
+table.t code,.say code{font-family:var(--mono);font-size:.86em;background:var(--code);padding:1px 5px;border-radius:2px}
+table.t dfn{font-style:normal;font-weight:700;color:var(--fg)}
+table.t.sm{font-size:16.5px} table.t.sm td,table.t.sm th{padding:7px 9px} table.t.sm th{padding-top:3px;font-size:13.5px}
+table.t.goals td{font-size:18px;padding:9px 10px;font-weight:450}
 table.t.quiz td:first-child{font-family:var(--mono);color:var(--acc);font-weight:700}
-.aside{background:var(--soft);border-radius:6px;padding:10px 16px 12px}
-.aside h3{margin:0 0 2px;font-size:15px;font-weight:700;color:var(--fg);display:flex;gap:12px;align-items:baseline}
+.aside{background:var(--soft);padding:12px 18px 13px}
+.aside h3{margin:0 0 2px;font-size:14px;font-weight:700;color:var(--fg);display:flex;gap:12px;align-items:baseline}
 .aside h3 span{font-weight:400;font-size:13px;color:var(--mute)}
-.aside p{margin:0;font-size:17px;line-height:1.5;color:var(--fg2)} .aside p b{color:var(--fg)}
-.kpis{display:flex;gap:12px}
-.kpis>div{flex:1;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--soft)}
-.kpis b{display:block;font-family:var(--mono);font-size:28px;font-weight:650;color:var(--acc-ink)}
-.kpis span{display:block;font-size:14px;color:var(--fg2)}
-pre.code{margin:0;font-family:var(--mono);font-size:14.5px;line-height:1.5;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px 14px;white-space:pre;overflow:hidden}
+.aside p{margin:0;font-size:16.5px;line-height:1.5;color:var(--fg2)} .aside p b{color:var(--fg)}
+.kpis{display:flex;gap:28px}
+.kpis>div{flex:1}
+.kpis b{display:block;font-size:40px;font-weight:720;letter-spacing:-.02em;line-height:1.1;color:var(--fg)}
+.kpis span{display:block;font-size:15px;color:var(--fg2)}
+pre.code{margin:0;font-family:var(--mono);font-size:14.5px;line-height:1.5;background:var(--code);border-radius:2px;padding:10px 14px;white-space:pre;overflow:hidden}
 figure.fig{margin:0}
 figure.fig svg{display:block;width:100%;height:auto;margin:0 auto;font-family:var(--sans);font-size:16px}
-svg text{fill:var(--fg)} svg .sm{font-size:13.5px;fill:var(--fg2)} svg .b{font-weight:700} svg .mono{font-family:var(--mono)}
+svg text{fill:var(--fg)} svg .sm{font-size:14px;fill:var(--fg2)} svg .b{font-weight:700} svg .mono{font-feature-settings:"tnum" 1}
 svg .mut{fill:var(--mute)} svg .acct{fill:var(--acc-ink)} svg .badt{fill:var(--bad)} svg .okt{fill:var(--ok)}
-svg .bx{fill:var(--soft);stroke:var(--line2);stroke-width:1.2}
-svg .bx.acc{fill:var(--acc-soft);stroke:var(--acc)} svg .bx.warn{fill:var(--warn-soft);stroke:var(--warn)}
-svg .bx.bad{fill:var(--bad-soft);stroke:var(--bad)} svg .bx.ok{fill:var(--ok-soft);stroke:var(--ok)}
-svg .bx.mute{fill:var(--paper);stroke:var(--line);opacity:.75} svg .bx.plain{fill:var(--paper)}
-svg .bx.solid{fill:var(--acc);stroke:var(--acc)} svg .bx.ghost{fill:none;stroke:var(--line2);stroke-dasharray:5 4}
-svg .ar{stroke:var(--fg2);stroke-width:1.6;fill:none} svg .ar.acc{stroke:var(--acc);stroke-width:2.2}
+svg .bx{fill:var(--soft);stroke:none}
+svg .bx.acc{fill:var(--acc-soft)} svg .bx.warn{fill:var(--warn-soft)} svg .bx.bad{fill:var(--bad-soft)} svg .bx.ok{fill:var(--ok-soft)}
+svg .bx.mute{fill:var(--paper);stroke:var(--line);stroke-width:1} svg .bx.plain{fill:var(--paper);stroke:var(--line2);stroke-width:1}
+svg .bx.solid{fill:var(--acc)} svg .bx.ink{fill:var(--fg)} svg .bx.ghost{fill:none;stroke:var(--line2);stroke-width:1.2;stroke-dasharray:5 4}
+svg .bx.f-acc{fill:var(--acc)} svg .bx.f-ok{fill:var(--ok)} svg .bx.f-warn{fill:var(--warn)} svg .bx.f-bad{fill:var(--bad)}
+svg .bx.f-mute{fill:var(--line2)}
+svg .ar{stroke:var(--fg2);stroke-width:1.4;fill:none} svg .ar.acc{stroke:var(--acc);stroke-width:2}
 svg .ar.bad{stroke:var(--bad)} svg .ah{fill:var(--fg2)} svg .aha{fill:var(--acc)}
 svg .grid{stroke:var(--line);stroke-width:1}
-section.cover h1{font-size:44px}
 #bar{position:fixed;left:0;right:0;top:0;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;
- font-family:var(--mono);font-size:12.5px;color:var(--fg2);z-index:3}
+ font-size:12.5px;color:var(--mute);z-index:3}
 #bar a{color:var(--fg2);text-decoration:none} #bar a:hover{color:var(--acc)}
 #prog{position:fixed;left:0;bottom:0;height:3px;background:var(--acc);z-index:3}
 @media print{body{overflow:visible}#bar,#prog{display:none}#stage{position:static;transform:none!important}
@@ -319,10 +331,73 @@ def render_slide(s: dict, i: int) -> str:
             f'<{h}>{s["title"]}</{h}><div class="body">{s["body"]}</div></section>')
 
 
+# ------------------------------------------------------------------ 글꼴
+# 보는 PC 에 글꼴이 없어도 같은 모양이 나오게, 덱에 쓰인 글자만 남긴 산세리프를 woff2 data URI 로 넣는다(Noto Sans KR
+# 가변 글꼴 기준 597자 105KB). 글꼴은 MAKE_SLIDES_FONT 또는 아래 경로에서 찾고, 못 찾거나 fontTools 가 없으면 넣지 않는다
+# (--sans 의 다음 후보로 그려진다).
+_FONT_GLOBS = ["~/.local/share/fonts/NotoSansKR*.[ot]tf", "~/Library/Fonts/NotoSansKR*.[ot]tf", "/Library/Fonts/NotoSansKR*.[ot]tf",
+               "/usr/share/fonts/**/NotoSansKR*.[ot]tf", "/usr/local/share/fonts/**/NotoSansKR*.[ot]tf"]
+_noted = False
+
+
+def _note(msg: str):
+    global _noted
+    if not _noted:
+        print(f"글꼴 내장 안 함: {msg}", file=sys.stderr)
+        _noted = True
+
+
+def _font_path():
+    env = os.environ.get("MAKE_SLIDES_FONT")
+    if env:
+        return Path(env).expanduser() if Path(env).expanduser().exists() else None
+    for g in _FONT_GLOBS:
+        hits = sorted(glob.glob(os.path.expanduser(g), recursive=True), key=lambda f: ("wght" not in f, f))
+        if hits:
+            return Path(hits[0])
+    return None
+
+
+def font_face(text: str) -> str:
+    """text 에 쓰인 글자만 남긴 'Deck Sans' @font-face <style>. 글꼴이나 fontTools 가 없으면 빈 문자열."""
+    src = _font_path()
+    if src is None:
+        _note("Noto Sans KR 을 못 찾음(MAKE_SLIDES_FONT 로 지정)")
+        return ""
+    try:
+        from fontTools import subset
+    except ImportError:
+        _note("fontTools 없음(pip install fonttools brotli)")
+        return ""
+    try:
+        import brotli  # noqa: F401
+        flavor = "woff2"
+    except ImportError:
+        flavor = "woff"
+    chars = sorted({c for c in text if ord(c) >= 0x20} | {chr(c) for c in range(0x20, 0x7F)})
+    key = hashlib.sha1(f"{src}{src.stat().st_mtime}{flavor}{''.join(chars)}".encode()).hexdigest()[:16]
+    cache = Path.home() / ".cache/make-slides/fonts" / f"{key}.{flavor}"
+    if not cache.exists():
+        opts = subset.Options()
+        opts.flavor = flavor
+        opts.layout_features = ["*"]
+        opts.notdef_outline = True
+        f = subset.load_font(str(src), opts)
+        sub = subset.Subsetter(opts)
+        sub.populate(unicodes=[ord(c) for c in chars])
+        sub.subset(f)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        subset.save_font(f, str(cache), opts)
+    b64 = base64.b64encode(cache.read_bytes()).decode()
+    return ('<style>@font-face{font-family:"Deck Sans";font-weight:100 900;font-display:block;'
+            f'src:url(data:font/{flavor};base64,{b64}) format("{flavor}")}}</style>')
+
+
 def page(title: str, slides: list[dict], prev: str, nxt: str, crumb: str, head_extra: str = "") -> str:
     body = "\n".join(render_slide(s, i) for i, s in enumerate(slides))
+    font = font_face(title + crumb + COURSE + body)
     return f"""<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{head_extra}
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{font}{head_extra}
 <title>{esc(title)}</title><style>{CSS}</style></head>
 <body><div id="bar"><span><a href="index.html">{esc(COURSE)}</a> · {crumb}</span><span id="pos"></span></div>
 <div id="stage">

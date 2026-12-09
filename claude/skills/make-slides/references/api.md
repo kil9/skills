@@ -45,8 +45,8 @@ def build(D):
 | 메서드 | 인자 | 비고 |
 |---|---|---|
 | `set_goals(*goals)` | 문자열 여럿 | 표지 표("이 강의를 마치면" / 발표형은 "이 발표에서") |
-| `section(name)` | 문자열 | 다음 `section` 까지 모든 장의 eyebrow |
-| `slide(title, *body, eyebrow=None, kind="")` | 제목, 부품 HTML 들 | `eyebrow` 를 주면 그 장만 머리 글씨를 바꾼다 |
+| `section(name)` | 문자열 | 다음 `section` 까지 모든 장의 구획 이름(아래 머리줄 왼쪽에 뜬다) |
+| `slide(title, *body, eyebrow=None, kind="")` | 제목, 부품 HTML 들 | `eyebrow` 를 주면 그 장만 구획 이름을 바꾼다 |
 | `summary(rows)` | `[(핵심, 기억할 것)]` | 강의형 필수 |
 | `quiz(items)` | `[(질문, 정답, 풀이)]` | 강의형 필수. 풀이에 숫자의 출처까지 |
 
@@ -57,7 +57,7 @@ def build(D):
 | 부품 | 시그니처 | 쓰는 곳 |
 |---|---|---|
 | `say` | `say(*lines)` | 문장. 인자 하나 = 한 줄. **장 전체 4줄, 한 줄 110자까지**. HTML(`<b>`, `<code>`) 허용 |
-| `src` | `src(text)` | 출처 한 줄(작은 글씨, "출처 · " 가 앞에 붙는다). 문장 줄 수에 안 센다. 실측값엔 필수 |
+| `src` | `src(text)` | 출처 한 줄(작은 글씨, "출처 · " 가 앞에 붙는다). 아래 머리줄에 붙고 두 줄까지. 문장 줄 수에 안 센다. 실측값엔 필수 |
 | `table` | `table(head, rows, align="", cls="", hl=(), widths=None)` | `align` 은 열마다 `l`/`r`/`c`(예: `"lrr"`). `hl` 은 강조 행 번호(0부터). `widths` 예: `["30%", None]`. 행이 많으면 `cls="sm"` |
 | `terms` | `terms([(용어, 뜻, 빗대면)])` | 새 용어 풀이 표. 빗댄 말은 셋째 열에만 |
 | `aside` | `aside(title, *lines, ref="")` | 본문과 출처가 다른 정보 패널. 3줄까지. `ref` 는 제목 옆 작은 글씨 |
@@ -73,20 +73,20 @@ def build(D):
 | 부품 | 시그니처 | 비고 |
 |---|---|---|
 | `svg` | `svg(w, h, *parts, label="그림", maxh=None)` | 그림 하나. `label` 은 aria-label. 제목과 겹치면 `maxh`(px)로 줄인다 |
-| `box` | `box(x, y, w, h, title="", sub=None, cls="", rx=8, size=None)` | 굵은 제목 + 보조 줄(문자열 또는 목록), 가운데 정렬. 줄 간격 20 |
+| `box` | `box(x, y, w, h, title="", sub=None, cls="", rx=2, size=None)` | 굵은 제목 + 보조 줄(문자열 또는 목록), 가운데 정렬. 줄 간격 20 |
 | `txt` | `txt(x, y, s, cls="", anchor="start", size=None)` | `anchor` 는 `start`/`middle`/`end` |
 | `arrow` | `arrow(x1, y1, x2, y2, label="", cls="", dash=False, lx=None, ly=None)` | 직선 화살표. `cls="acc"` 면 강조색 화살촉. 라벨은 중간 위(위치는 `lx`/`ly`) |
 | `path` | `path(d, cls="", arrowhead=False, dash=False)` | 꺾인 선. `d` 는 SVG path 문법 |
 | `line` | `line(x1, y1, x2, y2, cls="grid")` | 화살촉 없는 선. 눈금·구분선 |
-| `rect` | `rect(x, y, w, h, cls="", rx=3)` | 글자 없는 상자. 막대·띠 |
-| `hbars` | `hbars(items, w=1100, unit="", maxv=None, label=..., bar_h=26, lw=260)` | 가로 막대 그래프 **완성품**(내부에서 `svg()` 를 부른다 — 다시 감싸지 않는다). `items = [(이름, 값, cls)]`, cls 생략 시 `acc`. 높이 = 항목 수 × (bar_h + 12) |
+| `rect` | `rect(x, y, w, h, cls="", rx=2)` | 글자 없는 상자. 막대·띠 |
+| `hbars` | `hbars(items, w=1100, unit="", maxv=None, label=..., bar_h=26, lw=260)` | 가로 막대 그래프 **완성품**(내부에서 `svg()` 를 부른다 — 다시 감싸지 않는다). `items = [(이름, 값, cls)]`, cls 생략 시 `acc`. 상자 색 이름(`acc`·`ok`·`warn`·`bad`·`mute`)을 주어도 진한 막대(`f-*`)로 그린다. 높이 = 항목 수 × (bar_h + 12) |
 
 ### 클래스
 
 | 대상 | 클래스 |
 |---|---|
-| 상자(`box`·`rect`) | `""` 기본 · `acc` 강조 · `warn` 주의 · `bad` 나쁨 · `ok` 좋음 · `mute` 흐림 · `plain` 테두리만 · `ghost` 점선 · `solid` 채운 강조 |
-| 글자(`txt`) | `sm` 작게·보조색 · `b` 굵게 · `mono` 고정폭 · `mut` 흐림 · `acct` 강조색 · `badt` 나쁨색 · `okt` 좋음색. 공백으로 겹쳐 쓴다(`"sm b"`) |
+| 상자(`box`·`rect`) | `""` 기본 · `acc` 강조 · `warn` 주의 · `bad` 나쁨 · `ok` 좋음 · `mute` 흐림 · `plain` 테두리만 · `ghost` 점선 · `solid` 채운 강조 · `ink` 본문색 채움 · `f-acc`·`f-ok`·`f-warn`·`f-bad`·`f-mute` 막대용 진한 채움(값 글자는 막대 옆에) |
+| 글자(`txt`) | `sm` 작게·보조색 · `b` 굵게 · `mono` 숫자 폭 맞춤 · `mut` 흐림 · `acct` 강조색 · `badt` 나쁨색 · `okt` 좋음색. 공백으로 겹쳐 쓴다(`"sm b"`) |
 | 선(`arrow`·`path`) | `""` 기본 · `acc` 강조 · `bad` 나쁨 |
 | 선(`line`) | `grid` |
 
@@ -106,6 +106,10 @@ def build(D):
 | `python3 $S/build.py <dir> [N...] [--outline]` | `out/dNN.html`·`out/index.html` 생성. `--outline` 은 `OUTLINE.md` '빌드된 슬라이드' 절 갱신 |
 | `python3 $S/check.py <dir> [N...] [--render]` | 규칙 검사(표·SVG 유무, 문장 줄 수·길이, 금지어, 강의형 필수 장, 총 장수). `--render` 는 headless 브라우저로 넘침·제목 겹침·SVG 글자 잘림까지 |
 | `python3 $S/shot.py <dir> N [장...]` | `~/.cache/make-slides/shots/<dir이름>/dNN-MM.png` 캡처 |
+
+`build.py` 는 덱에 쓰인 글자만 남긴 Noto Sans KR 을 woff2 로 잘라 HTML 에 넣는다(보는 PC 에 글꼴이 없어도 같은 모양).
+`fontTools`·`brotli` 가 있어야 하고, 글꼴은 `MAKE_SLIDES_FONT` 또는 사용자·시스템 글꼴 폴더에서 찾는다(캐시 `~/.cache/make-slides/fonts/`).
+없으면 "글꼴 내장 안 함" 한 줄을 stderr 에 쓰고 `--sans` 의 다음 후보로 그린다.
 
 ## 결과물에서 쓸 수 있는 것
 
