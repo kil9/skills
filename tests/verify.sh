@@ -15,6 +15,8 @@ scripts=(
   claude/skills/references/backlog-start-guard.sh
   claude/skills/references/backlog-find.sh
   claude/skills/cleanup-backlog/cleanup-backlog.sh
+  claude/skills/spin-off/spin-off-app.sh
+  codex/link-skills.sh
 )
 tests=(
   tests/test-backlog-context.sh
@@ -36,5 +38,7 @@ shellcheck -S error "${scripts[@]}" "${tests[@]}" tests/verify.sh githooks/pre-p
 for test in "${tests[@]}"; do
   bash "$test"
 done
+# codex 에 여는 스킬 목록이 실재하는 스킬만 가리키는지
+bash codex/link-skills.sh --check
 # web-show 저장(PUT) 계약 — 로컬 서버를 띄워 본다(kil9conf task-635)
 python3 tests/test-web-show-save.py

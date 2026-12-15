@@ -1,0 +1,6 @@
+# codex(~/.codex/skills)에 심링크로 여는 claude 스킬. 사본이 아니라 claude/skills/<이름> 을 그대로 가리킨다.
+# 기준: codex 세션(spin-off codex)이 backlog 를 보고 실행하는 데 필요한 것과 그 의존(2026-12-15).
+start-backlog
+next-backlog
+commit
+cleanup-backlog

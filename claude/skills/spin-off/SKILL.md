@@ -1,7 +1,7 @@
 ---
 name: spin-off
-description: 별개 작업을 Herdr 새 claude 세션으로 떼어 사용자가 이어 가게 한다. 사용자가 `/spin-off` 를 적었거나 직접 요청했을 때만 부른다.
-argument-hint: "(선택) 넘길 작업 설명 | backlog id(m-20, task-12) | 슬래시 명령(/grill ...) — 생략하면 직전 대화에서 넘기라고 한 일. 인자 속 /wrap 은 이 세션 몫"
+description: 별개 작업을 Herdr 새 claude(또는 codex) 세션으로 떼어 사용자가 이어 가게 한다. 사용자가 `/spin-off` 를 적었거나 직접 요청했을 때만 부른다.
+argument-hint: "(선택) 맨 앞 codex 면 codex 세션 · 넘길 작업 설명 | backlog id(m-20, task-12) | 슬래시 명령(/grill ...) — 생략하면 직전 대화에서 넘기라고 한 일. 인자 속 /wrap 은 이 세션 몫"
 ---
 
 넘기는 일은 **handoff** 다: 새 세션은 이 대화를 모르고, 끝나도 이 세션으로 보고하지 않는다. 사용자가
@@ -19,12 +19,17 @@ argument-hint: "(선택) 넘길 작업 설명 | backlog id(m-20, task-12) | 슬�
 | `m-N`·`task-N`(`t-N`·`TASK-N`, 쉼표 목록 포함)만 | **backlog** | `/sb <id>` 한 줄(`t-N` 은 `task-N` 으로) |
 | `/` 로 시작 | 명령 전달 | 그 문자열 그대로(예: `/grill ...`) |
 
-backlog 모드에서는 프롬프트 파일이 맥락을 담지 않는다 — **태스크 파일이 정본**이고, 이 대화에서 알게 된 것은
-태스크 notes 로 옮긴다(아래 절). 명령 전달 모드는 절차 3 을 건너뛰고 그 문자열을 그대로 프롬프트 파일에 쓴다.
-첫 프롬프트의 슬래시 명령은 새 세션에서 스킬로 확장된다(2026-11-25 실측, `claude -p "/show-qr hello"` 가 첫 턴에
-Skill 호출 없이 스킬 본문을 따랐다). 단 **Git Bash 에서 인자로 직접 넘기면** MSYS 가 `/show-qr` 를
-`C:/Program Files/Git/show-qr` 로 바꾼다 — 앱 경로는 pwsh 가 파일에서 읽어 넘기므로 해당 없지만, 시험할 때는
-`MSYS_NO_PATHCONV=1` 을 붙인다.
+**에이전트 선택.** 남은 인자의 첫 단어가 `codex` 면 떼어 내고 codex 세션으로 띄운다(`/spin-off codex <작업>`,
+`/sp codex task-12`). 그 밖에는 claude 다. 고른 에이전트를 아래 모드와 절차 전체에 이어 쓴다.
+
+codex 에는 kil9/skills 의 `codex/skills.txt` 에 적은 스킬(start-backlog·next-backlog·commit·cleanup-backlog)만 `~/.codex/skills/` 에
+심링크로 열려 있다(`codex/link-skills.sh`). codex 는 슬래시가 아니라 `$이름` 으로 스킬을 부르므로 codex 일 때 첫 프롬프트를
+이렇게 바꾼다:
+
+- backlog: `$start-backlog <id>` 한 줄(2026-12-15 실측 — 임시 저장소의 task-1 을 착수→구현→`[task-1]` 커밋→Done→
+  cleanup-backlog 아카이브까지 끝냈다).
+- 명령 전달 `/x 인자`: `~/.codex/skills/x` 가 있으면 `$x 인자`(별칭 `sb`·`nb` 는 원본 이름으로). 없으면 codex 로 넘길 수
+  없다고 알리고, claude 로 띄울지 `codex/skills.txt` 에 그 스킬을 더할지 묻는다.
 
 ## backlog 모드
 
@@ -43,7 +48,7 @@ Skill 호출 없이 스킬 본문을 따랐다). 단 **Git Bash 에서 인자로
 4. **커밋·push.** 2·3 의 변경을 그 저장소에 `[<task id>]` 태그로 커밋하고 push 한다. 새 세션이 worktree 로 갈라져도
    리모트에서 보게 하려는 것이다.
 5. **세션 이름**은 id 와 태스크(마일스톤) 제목에서 짓는다(예: `m20-ghub-sync`, `t636-spin-off-sb`).
-6. **프롬프트 파일**에는 `/sb <id>` 한 줄만 쓴다(경로 규칙은 절차 3 과 같다). 그다음 절차 5 로 띄운다.
+6. **프롬프트 파일**에는 `/sb <id>` 한 줄만 쓴다(codex 면 위 '에이전트 선택' 의 한 줄, 경로 규칙은 절차 3 과 같다). 그다음 절차 5 로 띄운다.
 
 보고(절차 6)에 인계 기록을 남겼는지·건너뛰었는지와 선점한 태스크를 한 줄 덧붙인다.
 
@@ -67,11 +72,13 @@ Skill 호출 없이 스킬 본문을 따랐다). 단 **Git Bash 에서 인자로
      `m25 1차 16개 시험`). kebab-case 영문 slug 를 그대로 보여 주지 않는다(사용자 지적 2026-11-26).
    - **세션 이름**: `claude -n` 으로 넘기는 영문 kebab-case(`[A-Za-z0-9._-]`, 예: `dash-korean-polish`). ListAgents·SendMessage
      주소로 쓰인다. `-n` 을 주면 그 세션은 작업 요약을 제목으로 내보내지 않아(kil9conf task-518) 앱이 탭에 이 slug 를 띄우므로,
-     스크립트가 claude 가 뜬 뒤 탭 이름을 탭 제목으로 덮어쓴다.
+     스크립트가 claude 가 뜬 뒤 탭 이름을 탭 제목으로 덮어쓴다. codex 에는 `-n` 이 없어 세션 이름은 보고용으로만 정하고,
+     탭 이름은 같은 방식으로 탭 제목을 쓴다.
 
 5. **띄우기.**
-   - **앱**: `~/.claude/skills/spin-off/spin-off-app.sh <repo> <prompt file> <name> '<탭 제목>'`. 출력 JSON 의 `app` 이
-     `claude-code` 이고 `tab_name` 이 탭 제목이면 성공(exit 0). `~/work` 아래 git 저장소는 스크립트가 띄우기 전에 `.claude.json` 의 `projects[<경로>].hasTrustDialogAccepted` 를 켜 두어 신뢰 확인이 뜨지 않는다. 그래도 `trust-prompt` 면 그 밖의 folder 가 신뢰 확인에서 멈춘 것 — 기본 선택이
+   - **앱**: `~/.claude/skills/spin-off/spin-off-app.sh [--codex] <repo> <prompt file> <name> '<탭 제목>'`. 출력 JSON 의
+     `app` 이 `claude-code`(codex 면 `codex`)이고 `tab_name` 이 탭 제목이면 성공(exit 0). `--codex` 는 Windows 에서 실측하지
+     않아 스크립트가 exit 2 로 막는다 — 그때는 사용자에게 알리고 claude 로 띄울지 묻는다. `~/work` 아래 git 저장소는 스크립트가 띄우기 전에 `.claude.json` 의 `projects[<경로>].hasTrustDialogAccepted` 를 켜 두어 신뢰 확인이 뜨지 않는다. 그래도 `trust-prompt` 면 그 밖의 folder 가 신뢰 확인에서 멈춘 것 — 기본 선택이
      "No, exit" 라 대신 누르지 말고 사용자에게 그 탭에서 고르라고 알린다. `none` 이면 `hc read <terminal> --lines 40`
      으로 화면을 보고 원인을 보고한다.
    - **TUI**: 아래 'TUI 경로'.
@@ -98,6 +105,12 @@ Skill 호출 없이 스킬 본문을 따랐다). 단 **Git Bash 에서 인자로
 - **Windows core**(Git Bash 에서 호출)에는 `env`·`zsh` 가 없어 위 형태가 `spawn_failed: env: not found on PATH` 로
   죽는다. 앱이 직접 띄운 세션과 같은 꼴 `pwsh -NoLogo -NoExit -Command "$env:CLAUDE_CONFIG_DIR='…'; claude -n <name>
   (Get-Content -Raw '<prompt>')"` 로 띄우고, 레이아웃 문서의 folder(`D:\work\x`)는 `cygpath -u` 로 바꿔 비교한다(2026-11-16).
+- **codex**(2026-12-15, codex-cli 0.177.4): `cx` 는 login zsh 의 `codex --search --yolo` 함수라 `K9_RUN='cx "$(< file)"'`
+  로 띄운다 — 위치 인자 `[PROMPT]` 가 첫 프롬프트로 들어가 바로 답했다. 1~2초 안에 `.status.app = codex`
+  (`state` working→done)가 뜬다. `--yolo` 여도 `~/.codex/config.toml` 에 신뢰 기록(그 경로나 조상의
+  `[projects."…"] trust_level = "trusted"`)이 없는 **git 저장소**에서는 "Trust this folder?" 확인에서 멈춘다(git 이 아닌
+  폴더는 묻지 않았다). 스크립트가 `~/work` 아래 git 저장소면 그 항목을 덧붙여 두고, 그 밖은 `trust-prompt` 로 보고한다
+  — 이쪽 기본 선택은 "Trust and continue" 지만 claude 와 같이 사람이 고르게 둔다. 앱은 codex 탭 이름을 빈 채로 두고, `doc.set` 으로 바꾼 이름은 유지됐다.
 - 탭 이름은 앱이 claude 세션 제목으로 덮어쓴다. 띄운 지 몇 초 안에 `hc get` 의 `.status.app = claude-code` 가 뜬다.
   그 뒤 `doc.set` 으로 `spaces[].tabs[].name` 을 바꾸면 세션이 일하는 중에도 유지된다(2026-11-26 실측). 스크립트는
   덮인 경우를 대비해 2초 간격으로 세 번 확인한다.
@@ -117,5 +130,5 @@ herdr pane run "$pane" 'ca -n <name> "$(< <prompt file>)"'     # 쌍따옴표째
 herdr tab rename <tab id> '<탭 제목>'                            # 명령 형태 미확인 — herdr tab --help 로 확인
 ```
 
-확인은 `herdr agent list` 에 그 pane 이 claude 로 잡히는지. 새 pane 의 셸이 rc 를 읽는 중이면 `pane run` 이 먹힐지
+codex 면 `pane run` 에 `'cx "$(< <prompt file>)"'` 를 넘긴다. 확인은 `herdr agent list` 에 그 pane 이 claude(codex)로 잡히는지. 새 pane 의 셸이 rc 를 읽는 중이면 `pane run` 이 먹힐지
 불확실하다 — 화면(`herdr pane read <pane> --source visible`)으로 확인한다.

@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
-# spin-off-app.sh <repo dir> <prompt file> [name] [title]
+# spin-off-app.sh [--codex] <repo dir> <prompt file> [name] [title]
 # Herdr 앱(herdr-core)에서 <repo dir> 의 space 에 탭을 붙이고 `ca "$(< prompt)"` 를 띄운다.
+# --codex 면 `cx "$(< prompt)"`(codex --search --yolo)를 띄운다. codex 에는 -n 이 없어 [name] 은 쓰지 않는다.
 # 그 folder 의 space 가 없으면 새로 만들고 name 을 repo 이름으로 채운다. 포커스는 옮기지 않는다.
 # [name] 을 주면 `ca -n <name>` 으로 띄워 ListAgents·SendMessage 주소를 처음부터 고정한다.
 # [title] 을 주면 claude 가 뜬 뒤 탭 이름을 그 한국어 요약으로 바꾼다(안 주면 탭에 name 이 뜬다).
 # 성공하면 stdout 에 JSON 한 줄: {terminal, space, space_name, tab, tab_name, new_space, app}
 set -euo pipefail
+
+agent=claude
+[ "${1:-}" = --codex ] && { agent=codex; shift; }
 
 repo="${1:?usage: spin-off-app.sh <repo dir> <prompt file>}"
 prompt="${2:?usage: spin-off-app.sh <repo dir> <prompt file>}"
@@ -20,6 +24,8 @@ repo_real="$(realpath "$repo")"
 prompt="$(realpath "$prompt")"
 # Windows core(Git Bash 에서 호출)에는 env·zsh 가 없고, 레이아웃 문서의 folder 는 `D:\work\x` 꼴이다.
 win=false; case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) win=true ;; esac
+if [ $agent = codex ] && $win; then echo "--codex is not measured on Windows" >&2; exit 2; fi
+want_app=claude-code; [ $agent = codex ] && want_app=codex
 norm() { if $win; then realpath -m "$(cygpath -u "$1")"; else realpath -m "$1"; fi; }
 
 rpc() {
@@ -58,9 +64,23 @@ tab="tb$(head -c16 /dev/urandom | xxd -p)"
 
 # 1.5) ~/work 아래 git 저장소면 폴더 신뢰를 미리 기록해 신뢰 프롬프트를 건너뛴다(2026-12-07 사용자 지시).
 #      키를 대신 누르지 않는 이유: 기본 선택이 "No, exit" 라 잘못 보내면 세션이 끝난다. 그 밖의 폴더는 사람이 고른다.
+#      codex 는 --yolo 여도 신뢰 기록 없는 git 저장소에서 확인을 띄운다(2026-12-15 실측). 그 저장소나 조상
+#      경로의 [projects."<경로>"] 가 ~/.codex/config.toml 에 없으면 trust_level = "trusted" 로 덧붙인다.
+in_work_git() {
+  case "$repo_real/" in "$(realpath -m "$HOME/work")"/*) ;; *) return 1 ;; esac
+  git -C "$repo_real" rev-parse --git-dir >/dev/null 2>&1
+}
+ccfg="${CODEX_HOME:-$HOME/.codex}/config.toml"
+if [ $agent = codex ] && [ -f "$ccfg" ] && in_work_git; then
+  p="$repo_real" covered=false
+  while [ "$p" != / ]; do
+    grep -qxF "[projects.\"$p\"]" "$ccfg" && { covered=true; break; }
+    p="$(dirname "$p")"
+  done
+  $covered || printf '\n[projects."%s"]\ntrust_level = "trusted"\n' "$repo_real" >>"$ccfg"
+fi
 cfg="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json"
-if ! $win && [ -f "$cfg" ] && case "$repo_real/" in "$(realpath -m "$HOME/work")"/*) true ;; *) false ;; esac &&
-  git -C "$repo_real" rev-parse --git-dir >/dev/null 2>&1; then
+if [ $agent = claude ] && ! $win && [ -f "$cfg" ] && in_work_git; then
   tmp="$(mktemp "$cfg.XXXXXX")"
   if jq --arg a "$repo_real" --arg b "$(realpath -ms "$repo")" \
     'reduce ([$a, $b] | unique[]) as $p (.; .projects[$p].hasTrustDialogAccepted = true)' "$cfg" >"$tmp"; then
@@ -81,7 +101,8 @@ if $win; then
 else
   envs=()
   [ -n "${CLAUDE_CONFIG_DIR:-}" ] && envs+=("CLAUDE_CONFIG_DIR=$CLAUDE_CONFIG_DIR")
-  cmd=(env "${envs[@]}" "K9_RUN=ca ${name:+-n $name }\"\$(< $prompt)\"" zsh -l)
+  if [ $agent = codex ]; then run="cx"; else run="ca${name:+ -n $name}"; fi
+  cmd=(env "${envs[@]}" "K9_RUN=$run \"\$(< $prompt)\"" zsh -l)
   cwd="$repo_real"
 fi
 out="$(env -u HC_TERMINAL_ID -u HC_SCOPE hc run --bg --json --no-parent --cwd "$cwd" \
@@ -102,18 +123,20 @@ else
   space_name="$(doc_get | jq -r --arg s "$space" '.value.spaces[] | select(.id==$s) | .name // ""')"
 fi
 
-# 4) claude 가 자기 상태를 보고할 때까지 기다린다. 처음 보는 folder 는 신뢰 프롬프트에서 멈춘다.
+# 4) 에이전트가 자기 상태를 보고할 때까지 기다린다(claude-code·codex). 처음 보는 folder 는 신뢰 프롬프트에서 멈춘다.
 app=""
 for _ in $(seq 1 60); do
   app="$(hc get "$term" 2>/dev/null | jq -r '.status.app // empty')"
-  [ "$app" = claude-code ] && break
-  if hc read "$term" --lines 60 2>/dev/null | grep -q 'trust this folder'; then app="trust-prompt"; break; fi
+  [ "$app" = "$want_app" ] && break
+  if hc read "$term" --lines 60 2>/dev/null | grep -qi 'trust this folder'; then app="trust-prompt"; break; fi
   sleep 1
 done
 
 # 5) 탭 이름을 한국어 요약으로. 앱이 claude 세션 제목(-n 이름)으로 탭을 채우므로 그 뒤에 덮고, 잠시 뒤 한 번 더 본다.
+#    codex 탭은 이름이 빈 채로 남으니 title 이 없으면 name 을 쓴다.
 tab_title() { doc_get | jq -r --arg t "$tab" '.value.spaces[].tabs[]? | select(.id==$t) | .name'; }
-if [ -n "$title" ] && [ "$app" = claude-code ]; then
+[ $agent = codex ] && [ -z "$title" ] && title="$name"
+if [ -n "$title" ] && [ "$app" = "$want_app" ]; then
   for _ in 1 2 3; do
     [ "$(tab_title)" = "$title" ] || doc_edit '.spaces |= map(.tabs |= map(if .id==$t then .name=$n else . end))' \
       --arg t "$tab" --arg n "$title" || true
@@ -124,4 +147,4 @@ fi
 jq -nc --arg t "$term" --arg s "$space" --arg sn "$space_name" --arg tb "$tab" \
   --argjson ns "$new_space" --arg a "${app:-none}" --arg tt "$(tab_title)" \
   '{terminal:$t, space:$s, space_name:$sn, tab:$tb, tab_name:$tt, new_space:$ns, app:$a}'
-[ "$app" = claude-code ]
+[ "$app" = "$want_app" ]
