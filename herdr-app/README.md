@@ -13,6 +13,7 @@ Herdr 데스크톱 앱(dev.herdr.app)에 얹는 네이티브 GUI mod 와 키 배
 | k9-keys | 함수키 표 | F12 |
 | k9-claude-tab · k9-claude-split-down/right | 새 tab·분할에 claude | |
 | k9-pane-next/prev · k9-pane-to-tab · k9-sidebars | pane 순환·tab 으로 떼기·최대화 | |
+| k9-paste | Shift+Insert — 로컬 pane 은 키를 프로그램에(Claude Code 이미지 붙여넣기), 원격 pane 은 앱이 붙여넣는다 | Shift+Insert |
 
 설치기는 앱 기본 레이아웃·탭 줄·사이드바·알림 mod 에서 사본(`layouts/k9-main.json`, `mods/k9-tabs` 등)을 매번
 새로 파생한다 — 기본 것은 읽기 전용이고 앱 업데이트마다 바뀌어서 손으로 복제하면 따라가지 못한다.

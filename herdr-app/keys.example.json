@@ -36,7 +36,7 @@
     "ctrl-pagedown": "tab.next"
   },
   "terminal": {
-    "shift-insert": "terminal.paste"
+    "shift-insert": "mod.open:k9-paste"
   },
   "mod:k9-goto": {
     "f10": "k9-goto.enter"
