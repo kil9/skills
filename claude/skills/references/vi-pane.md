@@ -10,7 +10,7 @@ herdr 안에서 문서를 사용자 옆 pane 의 vi 로 여는 공용 레시피�
 VI_PANE=$(herdr pane split --current --direction right --cwd "$(pwd)" \
   | python3 -c 'import sys,json; print(json.load(sys.stdin)["result"]["pane"]["pane_id"])')
 herdr pane run "$VI_PANE" "vi '/abs/path/doc.md'"          # 편집용: 결과를 회수한다
-herdr pane run "$VI_PANE" "vi -o '/abs/1.md' '/abs/2.md'; exit"  # 보기용: :q 로 pane 이 닫힌다
+herdr pane run "$VI_PANE" "vi -p '/abs/1.md' '/abs/2.md'; exit"  # 보기용: :q 로 pane 이 닫힌다
 ```
 
 - 닫기: `herdr pane close "$VI_PANE"`. 사용자가 이미 닫았으면(`pane_not_found`) 에러를 무시한다.
@@ -32,7 +32,7 @@ WAIT='i=0; while [ "$(stty size)" = "120 200" ] && [ $i -lt 50 ]; do sleep 0.1; 
 VI_PANE=$(hc run --bg --rm --no-notify --label herdr.space="$SPACE" --label herdr.tab="$TAB" --cwd "$(pwd)" \
   "$WAIT; '$ED' $LISTEN '/abs/path/doc.md'; exec \"\${SHELL:-sh}\" -i" | jq -r .address)  # 편집용: 결과를 회수한다
 VI_PANE=$(hc run --bg --rm --no-notify --label herdr.space="$SPACE" --label herdr.tab="$TAB" --cwd "$(pwd)" \
-  "$WAIT; '$ED' $LISTEN -o /abs/1.md /abs/2.md" | jq -r .address)                  # 보기용: :q 로 pane 이 닫힌다
+  "$WAIT; '$ED' $LISTEN -p /abs/1.md /abs/2.md" | jq -r .address)                  # 보기용: :q 로 pane 이 닫힌다
 ```
 
 띄운 직후 nvim 이 아는 크기와 pane 크기를 맞춰 본다(`$ED` 가 nvim 일 때만, 최대 10초):
