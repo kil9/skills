@@ -17,6 +17,7 @@ scripts=(
   claude/skills/cleanup-backlog/cleanup-backlog.sh
   claude/skills/spin-off/spin-off-app.sh
   codex/link-skills.sh
+  herdr-app/scripts/herdr-app-milestones.sh
 )
 tests=(
   tests/test-backlog-context.sh
@@ -42,3 +43,5 @@ done
 bash codex/link-skills.sh --check
 # web-show 저장(PUT) 계약 — 로컬 서버를 띄워 본다(kil9conf task-635)
 python3 tests/test-web-show-save.py
+# Herdr 앱 mod 설치기 — 키 병합·mod 복사·레이아웃 파생(herdr-app/README.md)
+python3 herdr-app/tests/test_install.py

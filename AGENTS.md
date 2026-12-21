@@ -1,6 +1,7 @@
 # AGENTS.md — kil9/skills
 
 공개 개인 스킬 repo. 개요·스킬 목록·설치는 README.md 에 있고, 여기는 스킬을 고칠 때 지킬 규약만 둔다.
+`herdr-app/`(Herdr 데스크톱 앱 mod)도 이 repo 에 있다 — 아래 'herdr-app' 절.
 
 ## 스킬을 만들거나 고치기 전에
 
@@ -19,6 +20,14 @@
 - 사내 서비스에 결합된 스킬은 kil9/skills-naver(사내 공용)나 개인 업무 repo 에 둔다. kil9-design-style 로그도
   여기에는 개인 작업 화면만 적고, 사내 서비스 화면은 skills-naver 의 `design-log/` 에 적는다.
 - 비밀번호·API 키·토큰 평문은 두지 않는다.
+
+## herdr-app
+
+- 스킬 규칙(SKILL.md 형식·description 상한·codex 링크·`check-skill-refs.sh`)은 이 폴더에 걸지 않는다. 노출 정책은 같다.
+- mod·lib 코드에 체크아웃 경로(`$HOME/...`)를 쓰지 않는다. 바깥 스크립트·명령은 설정(`CONFIG`)으로 받는다 —
+  `herdr-app/tests/test_install.py` 의 PortableModsTest 가 막는다. 개인 mod·키 배치는 이 repo 밖에 두고
+  설정의 `extraMods`·`keys` 로 얹는다.
+- 고친 뒤 `python3 herdr-app/tests/test_install.py`(verify.sh 가 함께 돌린다). 설치·설정 형식은 `herdr-app/README.md`.
 
 ## 고친 뒤
 

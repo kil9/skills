@@ -1,6 +1,7 @@
 # kil9/skills
 
 개인용 에이전트 스킬 모음. Claude Code 가 대상이고, codex 에는 backlog 를 돌리는 데 필요한 몇 개만 연다.
+넓은 의미의 스킬로 Herdr 데스크톱 앱 mod(`herdr-app/` — backlog·AI 사용량 패널, goto 팝업 등)도 함께 둔다.
 
 ## 구조
 
@@ -8,6 +9,7 @@
 claude/skills/<skill>/   # SKILL.md + 부속 스크립트 실체
 claude/skills/references/ # 여러 스킬이 함께 쓰는 절차·스크립트(스킬 아님)
 codex/skills.txt          # codex 에 심링크로 여는 claude 스킬 목록(사본 아님) + link-skills.sh
+herdr-app/                # Herdr 데스크톱 앱 mod·키 배치·설치기 — 설치·설정은 herdr-app/README.md
 ```
 
 - **두 스킬 이상에 같은 절차를 복사하지 않는다.** 복사본은 한쪽만 고쳐져 어긋난다. 두 번째 사본이 생길 때 `claude/skills/references/` 로 끌어올리고 각 스킬에는 경로만 남긴다(예: `vi-pane.md`). 사내 repo(skills-naver)도 `~/.claude/skills/references/…` 로 가리킨다. 경로가 깨지면 `tests/check-skill-refs.sh` 가 `verify.sh` 에서 잡는다.
@@ -26,6 +28,8 @@ for s in ~/work/skills/claude/skills/*/; do
 done
 bash ~/work/skills/codex/link-skills.sh   # codex 에 여는 몇 개(codex/skills.txt)
 ```
+
+Herdr 앱 mod 는 `herdr-app/README.md` 의 설치 절을 따른다.
 
 ## 스킬 개요
 

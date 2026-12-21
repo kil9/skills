@@ -1,0 +1,44 @@
+{
+  "global": {
+    "f12": "mod.open:k9-keys",
+    "f1": "mod.open:k9-usage",
+    "ctrl-alt-u": "mod.open:k9-usage",
+    "f11": "mod.open:k9-backlog",
+    "ctrl-alt-shift-l": "mod.open:k9-backlog",
+    "f10": "mod.open:k9-goto",
+    "f4": "mod.open:k9-sidebars",
+    "f6": "pane.close",
+    "ctrl-alt-x": "pane.close",
+    "f7": "agent.prev",
+    "f8": "mod.open:k9-pane-next",
+    "shift-f8": "mod.open:k9-pane-prev",
+    "f9": "agent.next",
+    "ctrl-alt-shift-t": "mod.open:k9-pane-to-tab",
+    "ctrl-alt-o": "mod.open:k9-goto",
+    "alt-up": "agent.prev",
+    "alt-down": "agent.next",
+    "f2": "mod.open:k9-claude-split-down",
+    "ctrl-f2": "tab.rename",
+    "ctrl-alt-shift-q": "mod.open:k9-pane-to-tab",
+    "alt-f4": "window.close",
+    "f3": "mod.open:k9-claude-split-right",
+    "ctrl-shift-pagedown": "space.next",
+    "ctrl-shift-pageup": "space.prev",
+    "ctrl-shift-t": "tab.new",
+    "ctrl-shift-n": "space.new",
+    "ctrl-shift-o": "pane.split:right",
+    "ctrl-shift-e": "pane.split:down",
+    "ctrl-shift-x": "pane.close",
+    "ctrl-shift-b": "layout.toggle:sidebar",
+    "alt-[": "tab.prev",
+    "alt-]": "tab.next",
+    "ctrl-pageup": "tab.prev",
+    "ctrl-pagedown": "tab.next"
+  },
+  "terminal": {
+    "shift-insert": "terminal.paste"
+  },
+  "mod:k9-goto": {
+    "f10": "k9-goto.enter"
+  }
+}

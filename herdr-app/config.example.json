@@ -1,0 +1,17 @@
+{
+  "claude": "claude",
+  "codex": "codex",
+  "keys": "keys.example.json",
+  "goto": {
+    "local": "~/bin/goto.py",
+    "remote": "$HOME/bin/goto.py"
+  },
+  "usage": "~/bin/usage.py",
+  "backlog": {
+    "remote": "$HOME/work/skills/herdr-app/scripts/herdr-app-milestones.sh"
+  },
+  "shellRc": {
+    "local": "~/.zshrc",
+    "remote": "$HOME/.zshrc"
+  }
+}
