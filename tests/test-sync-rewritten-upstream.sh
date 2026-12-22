@@ -83,7 +83,9 @@ echo local > "$fixture/plain/l"
 git -C "$fixture/plain" add l
 git -C "$fixture/plain" commit -qm local-change
 out=$(run_sync "$fixture/plain") || { echo "$out"; fail "평범한 앞섬인데 실패했다"; }
-git -C "$fixture/plain.git" log --format=%s main | grep -qx local-change || fail "로컬 커밋이 push 되지 않았다"
-git -C "$fixture/plain.git" log --format=%s main | grep -qx remote-change || fail "리모트 커밋이 사라졌다"
+# git log 를 grep -q 에 바로 물리지 않는다 — 첫 줄에서 맞으면 grep 이 먼저 닫아 git 이 SIGPIPE 로 죽고 pipefail 이 실패로 읽는다.
+subjects=$(git -C "$fixture/plain.git" log --format=%s main)
+grep -qx local-change <<< "$subjects" || fail "로컬 커밋이 push 되지 않았다"
+grep -qx remote-change <<< "$subjects" || fail "리모트 커밋이 사라졌다"
 
 echo "ok: test-sync-rewritten-upstream"
