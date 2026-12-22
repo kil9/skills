@@ -174,7 +174,9 @@ def write_mods(home, dry, keep=()):
     for src_mods in (os.path.join(SRC, "mods"), CONFIG.get("extraMods")):
         if src_mods and os.path.isdir(src_mods):
             for name in sorted(os.listdir(src_mods)):
-                if os.path.isdir(os.path.join(src_mods, name)):
+                # main.js 없는 폴더는 mod 가 아니다 — mod 를 옮긴 뒤 gitignore 된 편집기 파일만 남은 폴더가
+                # 같은 이름의 공개 mod 를 가려 옛 main.js 가 라이브에 그대로 남는다.
+                if os.path.isfile(os.path.join(src_mods, name, "main.js")):
                     sources[name] = os.path.join(src_mods, name)
     wanted = {os.path.join(mods, name) for name in keep}
     outputs = {}

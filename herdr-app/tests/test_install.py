@@ -271,6 +271,8 @@ class ConfigTest(unittest.TestCase):
             home, extra = Path(tmp) / "app", Path(tmp) / "extra"
             (extra / "k9-mine").mkdir(parents=True)
             (extra / "k9-mine" / "main.js").write_text("// mine", encoding="utf-8")
+            (extra / "k9-goto").mkdir()   # main.js 없는 잔여 폴더는 공개 mod 를 가리지 않는다
+            (extra / "k9-goto" / "jsconfig.json").write_text("{}", encoding="utf-8")
             legacy = home / "mods" / "k9-goto"
             legacy.mkdir(parents=True)
             (legacy / ".kil9conf").write_text("", encoding="utf-8")
