@@ -53,7 +53,7 @@ mod 코드는 바깥 경로를 직접 쓰지 않고 설치기가 만든 `k9env.j
 | `backlog` | `{local, remote}` backlog 패널 재료 스크립트 | local 은 `scripts/herdr-app-milestones.sh` |
 | `shellRc` | `{local, remote}` 비대화형 실행에서 backlog·gh 가 PATH 에 없을 때 source 할 zsh rc | `~/.zshrc` |
 | `newSpaceGoto` | 사이드바 `+` 가 claude 를 띄울 폴더의 goto 이름 | 앱 기본 `+` |
-| `extraMods` | 함께 설치할 개인 mod 폴더(같은 이름이면 이쪽이 이긴다). 그 mod 도 `lib/` 를 import 할 수 있다 | |
+| `extraMods` | 함께 설치할 개인 mod 폴더(같은 이름이면 이쪽이 이긴다). `main.js` 가 없는 폴더는 mod 로 치지 않는다. 그 mod 도 `lib/` 를 import 할 수 있다 | |
 
 사용량 JSON 의 모양(패널이 읽는 필드):
 
