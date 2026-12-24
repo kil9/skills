@@ -18,6 +18,7 @@ hc get "$t"                                          # .status.state must be "id
 env -u HC_TERMINAL_ID hc send --if idle "$t" "<task>"
 ```
 
+- **`hc send --if` takes only `idle` or `working`.** `hc get` can report `.status.state` = `done` (turn finished), but `--if done` is a usage error and nothing is sent. a relay script that waits for "not working" must map `done` to `--if idle` or drop `--if` (2026-12-23 a deferred relay failed this way).
 - **do not use `space.new --task`/`tab.new --task` for a real task.** it was typed before claude finished booting and only the first sentence arrived.
 - **`hc send` from inside a terminal wraps the text as `<hc from="tNN">…</hc>`**, and the receiver's hc manual tells it to treat that as another agent's message, not its user's. that is right for delegating to a child; when relaying the user's own request, strip the sender with `env -u HC_TERMINAL_ID`.
 - **a fresh folder stops at claude's trust prompt**: `hc get` status is `null` and `hc wait` returns `reason: timeout`. the default highlight in this prompt is now **"No, exit"** — Enter quits claude. find it with `hc read <t> --lines 60 | grep 'trust this folder'` and hand it to the user.
