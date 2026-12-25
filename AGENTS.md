@@ -17,7 +17,7 @@
   설정 파일이나 환경변수로 받는다(예: web-show 의 그림 저장소).
 - `githooks/pre-push`(`tests/check-private-identifiers.sh`)가 머신 로컬 패턴 파일로 push 를 막는다. 기능상 꼭
   필요한 줄은 그 줄에 `private-ok` 를 적는다. 패턴 파일이 없는 머신에서는 검사가 SKIP 하니 직접 살핀다.
-- 사내 서비스에 결합된 스킬은 kil9/skills-naver(사내 공용)나 개인 업무 repo 에 둔다. kil9-design-style 로그도
+- 사내 서비스에 결합된 스킬은 kil9/skills-naver(사내 공용)나 개인 업무 repo 에 둔다. kil9-design-style 의 `log.md` 에도
   여기에는 개인 작업 화면만 적고, 사내 서비스 화면은 skills-naver 의 `design-log/` 에 적는다.
 - 비밀번호·API 키·토큰 평문은 두지 않는다.
 
