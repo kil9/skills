@@ -1,7 +1,7 @@
 ---
 name: spin-off
 description: 별개 작업을 Herdr 새 claude(또는 codex) 세션으로 떼어 사용자가 이어 가게 한다. 사용자가 `/spin-off` 를 적었거나 직접 요청했을 때만 부른다.
-argument-hint: "(선택) 맨 앞 codex 면 codex 세션 · 넘길 작업 설명 | backlog id(m-20, task-12, m-20 lead) | 슬래시 명령(/grill ...) — 생략하면 직전 대화에서 넘기라고 한 일. 띄운 뒤 이 세션은 기본으로 /wrap 하고 닫는다(--no-wrap 이면 안 한다)"
+argument-hint: "(선택) 맨 앞 codex 면 codex 세션 · 넘길 작업 설명 | backlog id(m-20, task-12, m-20 solo) | 슬래시 명령(/grill ...) — 생략하면 직전 대화에서 넘기라고 한 일. 띄운 뒤 이 세션은 기본으로 /wrap 하고 닫는다(--no-wrap 이면 안 한다)"
 ---
 
 넘기는 일은 **handoff** 다: 새 세션은 이 대화를 모르고, 끝나도 이 세션으로 보고하지 않는다. 사용자가
@@ -20,7 +20,7 @@ argument-hint: "(선택) 맨 앞 codex 면 codex 세션 · 넘길 작업 설명 
 | 인자 | 모드 | 새 세션의 첫 프롬프트 |
 |---|---|---|
 | 없음·작업 설명 | 일반 | 프롬프트 파일(절차 3) |
-| `m-N`·`task-N`(`t-N`·`TASK-N`, 쉼표 목록 포함)만, 또는 그 뒤에 `/start-backlog` 수식어(`lead`·`para`) | **backlog** | `/sb <id> [수식어]` 한 줄(`t-N` 은 `task-N` 으로) |
+| `m-N`·`task-N`(`t-N`·`TASK-N`, 쉼표 목록 포함)만, 또는 그 뒤에 `/start-backlog` 수식어(`solo`·`para`·`lead`) | **backlog** | `/sb <id> [수식어]` 한 줄(`t-N` 은 `task-N` 으로) |
 | `/` 또는 `./` 로 시작 | 명령 전달 | 그 문자열 그대로(예: `/grill ...`). `./x` 는 앞의 `.` 을 떼어 `/x` 로 넘긴다 |
 
 **에이전트 선택.** 남은 인자의 첫 단어가 `codex` 면 떼어 내고 codex 세션으로 띄운다(`/spin-off codex <작업>`,
@@ -55,7 +55,7 @@ codex 에는 kil9/skills 의 `codex/skills.txt` 에 적은 스킬(start-backlog�
 4. **커밋·push.** 2·3 의 변경을 그 저장소에 `[<task id>]` 태그로 커밋하고 push 한다. 새 세션이 worktree 로 갈라져도
    리모트에서 보게 하려는 것이다.
 5. **세션 이름**은 id 와 태스크(마일스톤) 제목에서 짓는다(예: `m20-ghub-sync`, `t636-spin-off-sb`).
-6. **프롬프트 파일**에는 `/sb <id>` 한 줄만 쓰고 수식어가 왔으면 뒤에 그대로 붙인다(`/sb m-60 lead`, codex 면 위 '에이전트 선택' 의 한 줄, 경로 규칙은 절차 3 과 같다). 그다음 절차 5 로 띄운다.
+6. **프롬프트 파일**에는 `/sb <id>` 한 줄만 쓰고 수식어가 왔으면 뒤에 그대로 붙인다(`/sb m-60 solo`, codex 면 위 '에이전트 선택' 의 한 줄, 경로 규칙은 절차 3 과 같다). 그다음 절차 5 로 띄운다.
 
 보고(절차 6)에 인계 기록을 남겼는지·건너뛰었는지와 선점한 태스크를 한 줄 덧붙인다.
 
