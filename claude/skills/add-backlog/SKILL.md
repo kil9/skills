@@ -54,7 +54,7 @@ description: 작업·아이디어를 backlog 에 태스크·마일스톤·draft 
   만든 파일 경로는 CLI 출력이나 `git status --porcelain backlog/` 로 확인하고, 내가 안 만든 변경은 뺀다.
 - 메시지는 `backlog: [task-N] <제목> 등록` 형식. 여럿이면 태그를 나란히(`[task-3] [task-4]`), draft·
   마일스톤만이면 태그 없이 `backlog: <제목> draft 등록` 처럼 쓴다.
-- push 는 하지 않는다.
+- 커밋하면 `git pull --rebase` 뒤 push 한다.
 
 ## 보고
 

@@ -105,8 +105,8 @@ kil9/skills 의 스킬 작업은 kil9conf backlog 에 등록해 왔다).
   `git status --porcelain` 으로 낯선 변경이 섞였는지 본다. backlog 가 gitignore 대상이면 커밋하지 않고
   그 사실만 보고한다.
 - 태스크를 고친 커밋에는 `[task-N]` 을 넣는다.
-- push 는 이 세션이 그 repo 에 이미 push 해 왔으면 같은 방식으로 한다. 아니면 하지 않고 미push 로
-  보고한다 — 세션을 닫으면 아무도 push 하지 않으므로, 다른 머신에서 이어갈 사용자가 알아야 한다.
+- 커밋하면 `git pull --rebase` 뒤 push 한다. push 하지 못했으면 미push 로 보고한다 — 세션을 닫으면 아무도
+  push 하지 않으므로, 다른 머신에서 이어갈 사용자가 알아야 한다.
 
 ## 6. 보고한다
 
