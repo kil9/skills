@@ -45,3 +45,5 @@ bash codex/link-skills.sh --check
 python3 tests/test-web-show-save.py
 # Herdr 앱 mod 설치기 — 키 병합·mod 복사·레이아웃 파생(herdr-app/README.md)
 python3 herdr-app/tests/test_install.py
+# 공용 캡처 스크립트 — 브라우저 찾기와 없을 때의 안내(브라우저·네트워크 불필요)
+python3 tests/test-shot.py
