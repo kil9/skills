@@ -9,6 +9,8 @@
 // 또 열 일이 드물고 다른 폴더면 goto 를 쓰면 된다.
 // F10 을 한 번 더 누르면 Enter 와 같다 — keys.json 의 mod:k9-goto 섹션이 global 의 F10(다시 누르면 닫기)보다
 // 먼저 잡아 "enter" 를 nextCommand() 로 보낸다. 그래서 F10 두 번이면 지금 space 에 claude 새 tab 이 뜬다.
+// F2·F3 은 Enter 대신 고른 폴더를 포커스 pane 의 아래·오른쪽 분할로 연다(같은 섹션이 "split-down"·"split-right" 를 보낸다).
+// '새 탭' 줄이면 포커스 pane 폴더로 나눈다. 실행 모드는 Enter 와 같다.
 // Tab 은 goto 대상과 '새 탭' 의 실행 모드를 claude → 셸 → codex 순으로 바꾼다.
 //   상단 탭으로 직접 고르거나 Tab 으로 순환한다. Tab 은 on_key_down·keys.json 으로는 못 받는다 — 입력창에서 Tab 을 누르면 앱의
 //   포커스 이동(다음 tab stop)이 먼저 먹어 팝업이 포커스를 잃고 Esc 도 안 먹었다(2026-11-26 Windows 실측). 그래서
@@ -70,6 +72,8 @@ export default class Goto extends View {
       for (;;) {
         const c = await nextCommand();
         if (c === "enter") this.go(cx);
+        else if (c === "split-down") this.go(cx, "down");
+        else if (c === "split-right") this.go(cx, "right");
       }
     });
   }
@@ -116,6 +120,12 @@ export default class Goto extends View {
   shortcut(cx) {
     const folder = this.cwd ? { folder: this.cwd } : {};
     return this.newTabAtEnd({ ...folder, ...this.launchOptions() }, cx);
+  }
+
+  // pane.split 은 folder 를 받지 않아 terminal.open 을 쓴다.
+  split(place, folder) {
+    run("terminal.open", { place, ...(folder ? { folder } : {}), ...this.launchOptions() });
+    this.close();
   }
 
   // tab.new 는 지금 tab 바로 오른쪽에 붙인다 — 맨 오른쪽으로 옮긴다. 새 tab 은 run 직후의 spaces() 에는
@@ -165,10 +175,11 @@ export default class Goto extends View {
     return this.rows;
   }
 
-  go(cx) {
+  // place: 없으면 tab·space 로 열고, "down"·"right" 면 포커스 pane 을 그 방향으로 나눠 연다.
+  go(cx, place = null) {
     const q = this.input.value().trim();
     const rows = this.visibleRows();
-    if (rows[this.at]?.tab) return this.shortcut(cx);
+    if (rows[this.at]?.tab) return place ? this.split(place, this.cwd) : this.shortcut(cx);
     const sel = rows[this.at]?.name ?? "";
     const top = this.at === 0;
     const options = this.launchOptions();
@@ -178,6 +189,7 @@ export default class Goto extends View {
       if (!hit && q) hit = await resolveGoto(q, this.on);
       if (!hit && sel) hit = await resolveGoto(sel, this.on);
       // 닫기를 맨 끝에 둔다 — overlay 가 닫히면 이 mod 의 비동기 작업이 취소된다(k9single.js 머리말).
+      if (hit && place) return this.split(place, hit.dir);
       if (hit) openAt(hit, this.on, options);
       else if (q || sel) notify({ title: `goto: '${q || sel}' 을(를) 못 찾았다`, level: "warning", timeout: 3000 });
       this.close();
@@ -249,6 +261,7 @@ export default class Goto extends View {
       .child(h_flex().items_center().gap(7).flex_none().border_t_1().border_color(t.border).pt(12)
         .text_size(12).text_color(t.muted)
         .child(div().flex_1().min_w(0).truncate().text_color(t.foreground).child(action + "  ·  " + MODES[this.mode].label))
-        .child(key("↑↓")).child("선택").child(key("Enter")).child("열기").child(key("Esc")).child("닫기"));
+        .child(key("↑↓")).child("선택").child(key("Enter")).child("열기")
+        .child(key("F2")).child("아래 분할").child(key("F3")).child("오른쪽 분할").child(key("Esc")).child("닫기"));
   }
 }

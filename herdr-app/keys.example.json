@@ -39,6 +39,8 @@
     "shift-insert": "mod.open:k9-paste"
   },
   "mod:k9-goto": {
-    "f10": "k9-goto.enter"
+    "f10": "k9-goto.enter",
+    "f2": "k9-goto.split-down",
+    "f3": "k9-goto.split-right"
   }
 }

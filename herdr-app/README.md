@@ -9,7 +9,7 @@ Herdr 데스크톱 앱(dev.herdr.app)에 얹는 네이티브 GUI mod 와 키 배
 |---|---|---|
 | k9-backlog | 우측 패널: 포커스 pane 프로젝트의 backlog(마일스톤·태스크·draft·문서), 펼쳐 보기, `/start-backlog` 넣기·새 탭 시작, 보관 | F11 · 탭 줄 Backlog |
 | k9-usage | 우측 패널: AI 사용량(5시간·7일 창, 페이스 색) | F1 · 탭 줄 Usage |
-| k9-goto | goto 팝업: 이름으로 폴더를 찾아 새 tab·space 를 연다(claude·셸·codex) | F10 · 탭 줄 Goto · 마우스 뒤로 |
+| k9-goto | goto 팝업: 이름으로 폴더를 찾아 새 tab·space 를 연다(claude·셸·codex). 팝업에서 F2·F3 은 아래·오른쪽 분할로 연다 | F10 · 탭 줄 Goto · 마우스 뒤로 |
 | k9-keys | 함수키 표 | F12 |
 | k9-claude-tab · k9-claude-split-down/right | 새 tab·분할에 claude | |
 | k9-pane-next/prev · k9-pane-to-tab · k9-sidebars | pane 순환·tab 으로 떼기·최대화 | |
