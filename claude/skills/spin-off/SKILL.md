@@ -1,7 +1,7 @@
 ---
 name: spin-off
-description: 별개 작업을 Herdr 새 claude(또는 codex) 세션으로 떼어 사용자가 이어 가게 한다. 사용자가 `/spin-off` 를 적었거나 직접 요청했을 때만 부른다.
-argument-hint: "(선택) 맨 앞 codex 면 codex 세션 · 넘길 작업 설명 | backlog id(m-20, task-12, m-20 solo) | 슬래시 명령(/grill ...) — 생략하면 직전 대화에서 넘기라고 한 일. 띄운 뒤 이 세션은 기본으로 /wrap 하고 닫는다(--no-wrap 이면 안 한다)"
+description: 별개 작업을 Herdr 새 claude(또는 codex·agy) 세션으로 떼어 사용자가 이어 가게 한다. 사용자가 `/spin-off` 를 적었거나 직접 요청했을 때만 부른다.
+argument-hint: "(선택) 맨 앞 codex·agy 면 그 에이전트 세션 · 넘길 작업 설명 | backlog id(m-20, task-12, m-20 solo) | 슬래시 명령(/grill ...) — 생략하면 직전 대화에서 넘기라고 한 일. 띄운 뒤 이 세션은 기본으로 /wrap 하고 닫는다(--no-wrap 이면 안 한다)"
 ---
 
 넘기는 일은 **handoff** 다: 새 세션은 이 대화를 모르고, 끝나도 이 세션으로 보고하지 않는다. 사용자가
@@ -24,11 +24,13 @@ argument-hint: "(선택) 맨 앞 codex 면 codex 세션 · 넘길 작업 설명 
 | `/` 또는 `./` 로 시작 | 명령 전달 | 그 문자열 그대로(예: `/grill ...`). `./x` 는 앞의 `.` 을 떼어 `/x` 로 넘긴다 |
 
 **에이전트 선택.** 남은 인자의 첫 단어가 `codex` 면 떼어 내고 codex 세션으로 띄운다(`/spin-off codex <작업>`,
-`/sp codex task-12`). 그 밖에는 claude 다. 고른 에이전트를 아래 모드와 절차 전체에 이어 쓴다.
+`/sp codex task-12`). `agy`(Antigravity)도 같다. 그 밖에는 claude 다. 고른 에이전트를 아래 모드와 절차 전체에 이어 쓴다.
 
 codex 에는 kil9/skills 의 `codex/skills.txt` 에 적은 스킬(start-backlog·next-backlog·commit·cleanup-backlog)만 `~/.codex/skills/` 에
 심링크로 열려 있다(`codex/link-skills.sh`). codex 는 슬래시가 아니라 `$이름` 으로 스킬을 부르므로 codex 일 때 첫 프롬프트를
 이렇게 바꾼다:
+
+agy 도 같은 목록이 `~/.gemini/config/skills/` 에 링크돼 있고 아래 규칙이 같되, 스킬을 `/이름` 으로 부른다(`/start-backlog <id>`).
 
 - backlog: `$start-backlog <id>` 한 줄(2026-12-15 실측 — 임시 저장소의 task-1 을 착수→구현→`[task-1]` 커밋→Done→
   cleanup-backlog 아카이브까지 끝냈다).
@@ -83,10 +85,10 @@ codex 에는 kil9/skills 의 `codex/skills.txt` 에 적은 스킬(start-backlog�
      탭 이름은 같은 방식으로 탭 제목을 쓴다.
 
 5. **띄우기.**
-   - **앱**: `~/.claude/skills/spin-off/spin-off-app.sh [--codex] <repo> <prompt file> <name> '<탭 제목>'`. 출력 JSON 의
-     `app` 이 `claude-code`(codex 면 `codex`)이고 `tab_name` 이 탭 제목이면 성공(exit 0). `--codex` 는 Windows 에서 실측하지
+   - **앱**: `~/.claude/skills/spin-off/spin-off-app.sh [--codex|--agy] <repo> <prompt file> <name> '<탭 제목>'`. 출력 JSON 의
+     `app` 이 `claude-code`(codex 면 `codex`, agy 면 `antigravity`)이고 `tab_name` 이 탭 제목이면 성공(exit 0). `--codex` 는 Windows 에서 실측하지
      않아 스크립트가 exit 2 로 막는다 — 그때는 사용자에게 알리고 claude 로 띄울지 묻는다. `~/work` 아래 git 저장소는 스크립트가 띄우기 전에 `.claude.json` 의 `projects[<경로>].hasTrustDialogAccepted` 를 켜 두어 신뢰 확인이 뜨지 않는다. 그래도 `trust-prompt` 면 그 밖의 folder 가 신뢰 확인에서 멈춘 것 — 기본 선택이
-     "No, exit" 라 대신 누르지 말고 사용자에게 그 탭에서 고르라고 알린다. `none` 이면 `hc read <terminal> --lines 40`
+     "No, exit" 라 대신 누르지 말고 사용자에게 그 탭에서 고르라고 알린다. `setup-prompt` 는 agy 첫 실행 설정(색상·약관·데이터 수집 동의)이라 역시 사용자가 고른다. `none` 이면 `hc read <terminal> --lines 40`
      으로 화면을 보고 원인을 보고한다.
    - **TUI**: 아래 'TUI 경로'.
 
@@ -123,6 +125,10 @@ codex 에는 kil9/skills 의 `codex/skills.txt` 에 적은 스킬(start-backlog�
   `[projects."…"] trust_level = "trusted"`)이 없는 **git 저장소**에서는 "Trust this folder?" 확인에서 멈춘다(git 이 아닌
   폴더는 묻지 않았다). 스크립트가 `~/work` 아래 git 저장소면 그 항목을 덧붙여 두고, 그 밖은 `trust-prompt` 로 보고한다
   — 이쪽 기본 선택은 "Trust and continue" 지만 claude 와 같이 사람이 고르게 둔다. 앱은 codex 탭 이름을 빈 채로 두고, `doc.set` 으로 바꾼 이름은 유지됐다.
+- **agy**(2027-01-02, agy 1.6.7, Windows): 첫 프롬프트는 위치 인자가 아니라 `-i` 로 준다. `--dangerously-skip-permissions`
+  여도 `~/.gemini/antigravity-cli/settings.json` 의 `trustedWorkspaces` 에 없는 폴더에서는 신뢰 확인에서 멈춘다 — 스크립트가
+  작업 폴더 아래 git 저장소를 미리 넣는다. 멈춘 상태에서도 `.status.app` 은 `antigravity` 라 `state`·`msg` 로 가른다.
+  리눅스·맥의 `agd -i` 경로는 실측하지 않았다.
 - 탭 이름은 앱이 claude 세션 제목으로 덮어쓴다. 띄운 지 몇 초 안에 `hc get` 의 `.status.app = claude-code` 가 뜬다.
   그 뒤 `doc.set` 으로 `spaces[].tabs[].name` 을 바꾸면 세션이 일하는 중에도 유지된다(2026-11-26 실측). 스크립트는
   덮인 경우를 대비해 2초 간격으로 세 번 확인한다.
@@ -142,5 +148,5 @@ herdr pane run "$pane" 'ca -n <name> "$(< <prompt file>)"'     # 쌍따옴표째
 herdr tab rename <tab id> '<탭 제목>'                            # 명령 형태 미확인 — herdr tab --help 로 확인
 ```
 
-codex 면 `pane run` 에 `'cx "$(< <prompt file>)"'` 를 넘긴다. 확인은 `herdr agent list` 에 그 pane 이 claude(codex)로 잡히는지. 새 pane 의 셸이 rc 를 읽는 중이면 `pane run` 이 먹힐지
+codex 면 `pane run` 에 `'cx "$(< <prompt file>)"'`, agy 면 `'agd -i "$(< <prompt file>)"'` 를 넘긴다. 확인은 `herdr agent list` 에 그 pane 이 claude(codex)로 잡히는지. 새 pane 의 셸이 rc 를 읽는 중이면 `pane run` 이 먹힐지
 불확실하다 — 화면(`herdr pane read <pane> --source visible`)으로 확인한다.

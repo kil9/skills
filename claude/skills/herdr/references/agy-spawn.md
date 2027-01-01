@@ -23,4 +23,7 @@ two agy-specific caveats:
 - `-i` (`--prompt-interactive`) is required — unlike claude, agy does not treat a positional argument as the prompt; without `-i` the task never starts.
 - right after the idle transition, `agent read --source recent` can return an empty string. read with `--source visible` instead.
 
-for a one-shot task that needs no pane, run `agy -p "<prompt>"` headless from your own shell (`--print-timeout` defaults to 5m).
+for a one-shot task that needs no pane, use the `agy` skill: bare `agy -p` auto-denies even file reads (1.6.7).
+
+for the Herdr app (`hc`), use `spin-off-app.sh --agy`; `.status.app` is `antigravity`, and it reports that while still stuck on the
+trust or first-run prompt, so check `state`/`msg` too.
