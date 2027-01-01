@@ -18,7 +18,8 @@ agy 는 내 대화를 모르는 **일회성 위임** 상대다. 결과를 받아
 ## 2. 프롬프트
 
 파일로 쓴다(세션 scratchpad). 목표·제약, 읽을 파일의 절대경로, 원하는 답의 모양, 완료 조건을 담는다. diff 리뷰면
-diff 를 파일로 떠서 그 경로를 준다 — 읽기 전용에서는 agy 가 `git diff` 를 못 돌린다.
+diff 를 파일로 떠서 그 경로를 준다 — 읽기 전용에서는 agy 가 `git diff` 를 못 돌린다. 범위가 좁은 리뷰·조사면
+"지정한 파일 외에는 읽지 마라" 를 명시해 불필요한 파일 탐색을 막는다.
 
 ## 3. 실행
 
@@ -35,6 +36,8 @@ AGY=$(command -v agy || cygpath -u "$LOCALAPPDATA/agy/bin/agy.exe")
 
 - 답은 `.response`, 이어 묻기는 `--conversation <.conversation_id>`.
 - 권한 옵션 없이 `-p` 만 쓰면 파일 읽기도 자동 거부돼 답이 빈다(1.6.7 실측). `--mode plan` 도 같다.
+- 작은 리뷰·조사는 `--effort low` 를 붙인다 — 기본 추론 강도는 파일 하나 리뷰에도 ~80초 이상 걸리고, `--effort low` 로
+  ~21초(`--effort medium` ~33초)까지 줄어든다(1.6.7 실측). 깊은 설계·디버깅만 기본값이나 `medium` 을 쓴다.
 - 모델은 기본값을 쓴다. 사용자가 고르면 `agy models` 의 id 를 `--model` 로 준다.
 - `authentication required`·`sign in` 이면 재시도하지 않고 사용자에게 `agy login` 을 안내한다.
 
