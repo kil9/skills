@@ -234,7 +234,7 @@ export default class Usage extends View {
         .child(numFont(div()).flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim).child(reset ?? "")));
   }
 
-  // 왼쪽 기둥: 이름만. 사용 중인 프로필은 가장 빠듯한 창의 단계 색으로 칠하고(글자는 바탕색), 나머지는 회색 기둥.
+  // 왼쪽 기둥: 이름과 그 아래 요금제(trail). 사용 중인 프로필은 가장 빠듯한 창의 단계 색으로 칠하고(글자는 바탕색), 나머지는 회색 기둥.
   // '사용 중·대기' 말은 색이 대신한다. 조회 실패한 프로필은 이름이 빨강. 그 창의 숫자를 여기 다시 크게 적던 것은
   // 오른쪽 줄과 겹쳐 뺐다(2026-11-11 사용자 지시 — 새 정보가 아니면 두지 않는다).
   // first·last: 묶음 상자 안에서 맨 위·맨 아래인가 — 그 모서리만 둥글린다.
@@ -250,7 +250,8 @@ export default class Usage extends View {
       .bg(active ? color : t.border)
       .when(openable, (el) => el.cursor_pointer().hover((st) => st.bg(t.hover)).on_click(() => openProfileTab(r.profile)))
       .child(div().whitespace_normal().text_size(13.5).font_weight(active ? 700 : 600)
-        .text_color(r.state === "error" ? pal().hot : ink).child(r.label || "—"));
+        .text_color(r.state === "error" ? pal().hot : ink).child(r.label || "—"))
+      .when(Boolean(r.trail), (el) => el.child(div().whitespace_normal().text_size(11.5).text_color(active ? ink : t.dim).child(r.trail)));
   }
 
   // 프로필 하나: 왼쪽 기둥 + 오른쪽 창 줄들. cost 는 같은 줄 문법(채움 = 쓴 비율, 세로선 = 지난 날), text 는 글 한 줄.
@@ -269,7 +270,7 @@ export default class Usage extends View {
       lines = [div().py(4).whitespace_normal().text_size(12.5).text_color(t.dim).child(plain(r.text))];
     }
     // 덧붙일 말(credits 등)은 그 프로필 상자 안 마지막 줄 — 상자 밖에 두면 이름을 다시 적어야 어느 것인지 안다.
-    const note = [r.trail, r.extras, r.remainder, r.kind === "cost" ? r.src : null].filter(Boolean).join(" · ");
+    const note = [r.extras, r.remainder, r.kind === "cost" ? r.src : null].filter(Boolean).join(" · ");
     if (note) lines.push(div().pb(3).ml(WIN_W + 8).whitespace_normal().text_size(12).text_color(t.dim).child(note));
     return h_flex().w_full().min_w(0).items_stretch().when(!first, (el) => el.border_t_1().border_color(t.border))
       .child(this.pillar(t, r, w0, first, last))

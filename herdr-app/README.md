@@ -59,7 +59,7 @@ mod 코드는 바깥 경로를 직접 쓰지 않고 설치기가 만든 `k9env.j
 
 ```json
 {"services": [{"id": "claude", "title": "Claude", "status": "ok", "age": "3분 전", "url": "…", "error": null,
-  "rows": [{"kind": "quota", "label": "Personal", "profile": "personal", "state": "active",
+  "rows": [{"kind": "quota", "label": "Personal", "trail": "Max 5x", "profile": "personal", "state": "active",
     "windows": [{"win": "5h", "pct": 42, "reset": "1h20m", "elapsed": 0.6, "level": "ok", "tightest": false}]}]}]}
 ```
 
