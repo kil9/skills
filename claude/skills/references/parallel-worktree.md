@@ -19,6 +19,8 @@
   `failure_context`)을 `SendMessage(to: "main")` 으로 보낸다. `checks` 에는 실제로 돌린 명령과 결과만
   적는다. **이 지시를 빼면 named 팀원의 최종 텍스트가 리드에 도달하지 않는다**(task-167 실사고).
 
+워커를 띄울 때와 끝났을 때 리드가 `agent-run.py` 로 기록한다([`delegation.md`](delegation.md) '기록').
+
 `solo` label 태스크는 워커에게 주지 않고 머지가 끝난 뒤 리드가 처리한다. 같은 파일을 건드릴 태스크들은
 한 워커에 묶어 직렬화한다.
 

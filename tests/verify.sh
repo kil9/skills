@@ -47,3 +47,5 @@ python3 tests/test-web-show-save.py
 python3 herdr-app/tests/test_install.py
 # 공용 캡처 스크립트 — 브라우저 찾기와 없을 때의 안내(브라우저·네트워크 불필요)
 python3 tests/test-shot.py
+# 맡긴 일의 기록 명령 — 결과 판정과 기록 실패 때의 동작
+python3 tests/test-agent-run.py
